@@ -5,6 +5,7 @@ import 'package:get/get.dart' hide FirstWhereOrNullExt;
 import 'package:lolisnatcher/src/mod69/hd.dart';
 import 'package:lolisnatcher/gen/strings.g.dart';
 import 'package:lolisnatcher/src/data/booru.dart';
+import 'package:lolisnatcher/src/data/booru_item.dart';
 import 'package:lolisnatcher/src/pages/snatcher_page.dart';
 import 'package:lolisnatcher/src/utils/extensions.dart';
 import 'package:lolisnatcher/src/widgets/common/settings_widgets.dart';
@@ -49,7 +50,7 @@ class DDSelectionActions extends StatelessWidget {
             SettingsButton(
               name: 'Download selected as original (${selected.length.toFormattedString()})',
               subtitle: Obx(() {
-                final hd = selected.where(Mod69Hd.has).length;
+                final hd = selected.where((e) => Mod69Hd.has(e as BooruItem)).length;
                 return Text(
                   hd > 0
                       ? '$hd marked HD (original) – those are original with the normal button too'

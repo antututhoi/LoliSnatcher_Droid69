@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:get/get.dart' hide FirstWhereOrNullExt;
 
+import 'package:lolisnatcher/src/mod69/hd.dart';
 import 'package:lolisnatcher/gen/strings.g.dart';
 import 'package:lolisnatcher/src/data/booru.dart';
 import 'package:lolisnatcher/src/pages/snatcher_page.dart';
@@ -43,6 +44,20 @@ class DDSelectionActions extends StatelessWidget {
               action: () => controller.onStartSnatching(context, false),
               onLongPress: () => controller.onStartSnatching(context, true),
               drawTopBorder: true,
+            ),
+            // 69 mod: all marked items as original files; HD on a thumbnail does it for single ones
+            SettingsButton(
+              name: 'Download selected as original (${selected.length.toFormattedString()})',
+              subtitle: Obx(() {
+                final hd = selected.where(Mod69Hd.has).length;
+                return Text(
+                  hd > 0
+                      ? '$hd marked HD (original) – those are original with the normal button too'
+                      : 'Full size, no shrinking / converting. Tip: tap HD on a marked picture for just that one',
+                );
+              }),
+              icon: const Icon(Icons.high_quality),
+              action: () => controller.onStartSnatching(context, false, original: true),
             ),
             if (hasDownloadsSelected)
               SettingsButton(

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:external_video_player_launcher/external_video_player_launcher.dart';
 import 'package:get/get.dart' hide ContextExt, FirstWhereOrNullExt;
+import 'package:lolisnatcher/src/mod69/save_path_bar.dart';
 import 'package:lolisnatcher/src/utils/extensions.dart';
 import 'package:preload_page_view/preload_page_view.dart';
 import 'package:url_launcher/url_launcher_string.dart';
@@ -224,6 +225,10 @@ class _HideableAppBarState extends State<HideableAppBar> {
       buttonList = filteredButtonOrder;
     }
     for (final button in buttonList) {
+      // 69 mod: where the download goes, next to the download button
+      if (button.isSnatch && Platform.isAndroid) {
+        actions.add(const Mod69FolderChip(key: ValueKey('mod69_folder')));
+      }
       actions.add(
         ToolbarAction(
           key: ValueKey(button.name),
@@ -696,6 +701,35 @@ class _HideableAppBarState extends State<HideableAppBar> {
                 content: Column(
                   children: [
                     SelectableText(item.fileURL),
+                    const SizedBox(height: 16),
+                    // 69 mod: full size, no shrinking / converting
+                    ListTile(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: BorderSide(color: Theme.of(context).colorScheme.primary, width: 2),
+                      ),
+                      onTap: () async {
+                        if (!await setPermissions()) return;
+                        snatchHandler.queue(
+                          [item],
+                          widget.tab.booruHandler.booru,
+                          settingsHandler.snatchCooldown,
+                          true,
+                          original: true,
+                        );
+                        if (settingsHandler.favouriteOnSnatch) {
+                          await widget.tab.toggleItemFavourite(
+                            page.value,
+                            forcedValue: true,
+                            skipSnatching: true,
+                          );
+                        }
+                        if (context.mounted) Navigator.of(context).pop();
+                      },
+                      leading: const Icon(Icons.high_quality),
+                      title: const Text('Download original (full size)'),
+                      subtitle: const Text('Exactly as the site has it: no shrinking, no WebP / AV1'),
+                    ),
                     const SizedBox(height: 16),
                     if (item.isSnatched.value != null)
                       ListTile(

@@ -7,6 +7,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:lolisnatcher/src/handlers/navigation_handler.dart';
 import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
+import 'package:lolisnatcher/src/mod69/save_path_bar.dart';
 import 'package:lolisnatcher/src/widgets/common/cancel_button.dart';
 import 'package:lolisnatcher/src/widgets/common/flash_elements.dart';
 
@@ -52,9 +53,13 @@ Future<bool> showStorageNeedsUpdateDialog() async {
     context: NavigationHandler.instance.navContext,
     barrierDismissible: false,
     builder: (context) {
-      return AlertDialog(
+      // 69 mod: shows why the test failed, the folder in readable form, and a "Try again" button
+      String reason = ServiceHandler.mod69LastSafError;
+      bool testing = false;
+      return StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
         title: Text(context.loc.permissions.noAccessToCustomStorageDirectory),
-        content: Column(
+        content: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -64,9 +69,34 @@ Future<bool> showStorageNeedsUpdateDialog() async {
             if (extPath.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
-                child: Text(context.loc.permissions.currentPath(path: extPath)),
+                child: Text('Folder: ${mod69ReadablePath(extPath)}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              ),
+            if (reason.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text('Reason: $reason', style: TextStyle(color: Theme.of(context).colorScheme.error)),
               ),
             const SizedBox(height: 24),
+            ElevatedButton.icon(
+              label: Text(testing ? 'Testing…' : 'Try again'),
+              icon: const Icon(Icons.refresh),
+              onPressed: testing
+                  ? null
+                  : () async {
+                      setDialogState(() => testing = true);
+                      final ok = await ServiceHandler.testSAFPersistence(extPath);
+                      if (!context.mounted) return;
+                      if (ok) {
+                        Navigator.of(context).pop(true);
+                      } else {
+                        setDialogState(() {
+                          testing = false;
+                          reason = ServiceHandler.mod69LastSafError;
+                        });
+                      }
+                    },
+            ),
+            const SizedBox(height: 20),
             ElevatedButton.icon(
               label: Text(context.loc.permissions.setDirectory),
               icon: const Icon(Icons.settings),
@@ -117,7 +147,8 @@ Future<bool> showStorageNeedsUpdateDialog() async {
               returnData: false,
             ),
           ],
-        ),
+        )),
+      ),
       );
     },
   );

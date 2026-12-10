@@ -235,9 +235,9 @@ class ServiceHandler {
   }
 
   /// 69 mod: run a finished download through 69-Media Helper; returns the new uri / path.
-  static Future<String> mod69Process(String target) async {
+  static Future<String> mod69Process(String target, {Map<String, dynamic>? options}) async {
     try {
-      final r = await platform.invokeMethod<dynamic>('mod69Process', {'target': target});
+      final r = await platform.invokeMethod<dynamic>('mod69Process', {'target': target, 'options': options});
       if (r is Map) {
         Mod69DownloadedLog.lastProcessed = (
           name: r['name']?.toString() ?? '',
@@ -396,16 +396,56 @@ class ServiceHandler {
     return result;
   }
 
+  /// 69 mod: why the last storage folder test failed ("" when it worked)
+  static String mod69LastSafError = '';
+
   static Future<bool> testSAFPersistence(String path) async {
     log('test saf persistence');
     String result = '';
     try {
-      result = await platform.invokeMethod('testSAF', {'uri': path});
+      result = (await platform.invokeMethod('testSAF', {'uri': path}))?.toString() ?? '';
       log('got saf result $result');
     } catch (e) {
       log(e);
+      result = e is PlatformException ? (e.message ?? e.code) : e.toString();
     }
+    mod69LastSafError = result == 'ok' ? '' : result;
     return result == 'ok';
+  }
+
+  /// 69 mod: a download saved in the app's cache goes through 69-Media Helper (unless [original]),
+  /// then the finished file is written once to the storage folder. Returns the saved file's uri.
+  static Future<String?> mod69SaveProcessed({
+    required String tmpPath,
+    required String fileName,
+    required String fileExt,
+    required String mediaType,
+    required String savePath,
+    String? subDir,
+    Map<String, dynamic>? options,
+    bool original = false,
+  }) async {
+    final r = await platform.invokeMethod<dynamic>('mod69SaveProcessed', {
+      'tmpPath': tmpPath,
+      'fileName': fileName,
+      'fileExt': fileExt,
+      'mediaType': mediaType,
+      'savePath': savePath,
+      'subDir': subDir,
+      'options': options,
+      'original': original,
+    });
+    if (r is Map) {
+      if (r['changed'] == true) {
+        Mod69DownloadedLog.lastProcessed = (
+          name: r['name']?.toString() ?? '',
+          oldSize: (r['old'] as num?)?.toInt() ?? 0,
+          newSize: (r['new'] as num?)?.toInt() ?? 0,
+        );
+      }
+      return r['path']?.toString();
+    }
+    return null;
   }
 
   static Future<String> getDocumentsDir() async {

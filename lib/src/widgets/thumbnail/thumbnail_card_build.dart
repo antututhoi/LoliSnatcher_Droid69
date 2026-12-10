@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'package:lolisnatcher/src/mod69/hd.dart';
 import 'package:lolisnatcher/src/mod69/mark_mode.dart';
 
 import 'package:get/get.dart';
@@ -95,6 +96,36 @@ class ThumbnailCardBuild extends StatelessWidget {
                 ),
               ),
             ),
+            // 69 mod: "HD" switch on marked items = download this one as the original file
+            if (isSelected)
+              Positioned(
+                left: 4,
+                bottom: 4,
+                child: Obx(() {
+                  final bool hd = Mod69Hd.keys.contains(item.fileURL);
+                  final scheme = Theme.of(context).colorScheme;
+                  return Material(
+                    color: hd ? scheme.primary : Colors.black.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(6),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(6),
+                      onTap: () => Mod69Hd.toggle(item),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                        child: Text(
+                          'HD',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: hd ? scheme.onPrimary : Colors.white70,
+                            decoration: hd ? null : TextDecoration.lineThrough,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
             //
             Positioned.fill(
               child: Obx(() {

@@ -167,6 +167,21 @@ class SettingsHandler {
   bool mod69UseHelper = true;
   // 69 mod: file name template, empty = app default
   String mod69NameTemplate = '';
+  /// 69 mod: options sent to 69-Media Helper with every download
+  Map<String, dynamic> get mod69HelperOptions => {
+    'maxBox': mod69MaxBox,
+    'toWebp': mod69ToWebp,
+    'gifToVideo': mod69GifToVideo,
+    'videoAv1': mod69VideoAv1,
+    'videoHeight': mod69VideoHeight,
+    'cover': true,
+  };
+  // 69 mod: what 69-Media Helper does with downloads (only for this app)
+  int mod69MaxBox = 1280; // pictures / GIFs fit in this box, 0 = keep size
+  bool mod69ToWebp = true;
+  bool mod69GifToVideo = true;
+  bool mod69VideoAv1 = true;
+  int mod69VideoHeight = 480;
   bool autoPlayEnabled = true;
   bool loadingGif = false;
   bool thumbnailCache = true;
@@ -553,6 +568,32 @@ class SettingsHandler {
     'mod69NameTemplate': {
       'type': 'string',
       'default': '',
+    },
+    'mod69MaxBox': {
+      'type': 'int',
+      'default': 1280,
+      'step': 1,
+      'upperLimit': 20000,
+      'lowerLimit': 0,
+    },
+    'mod69ToWebp': {
+      'type': 'bool',
+      'default': true,
+    },
+    'mod69GifToVideo': {
+      'type': 'bool',
+      'default': true,
+    },
+    'mod69VideoAv1': {
+      'type': 'bool',
+      'default': true,
+    },
+    'mod69VideoHeight': {
+      'type': 'int',
+      'default': 480,
+      'step': 1,
+      'upperLimit': 4320,
+      'lowerLimit': 144,
     },
     'autoPlayEnabled': {
       'type': 'bool',
@@ -1155,6 +1196,16 @@ class SettingsHandler {
         return mod69UseHelper;
       case 'mod69NameTemplate':
         return mod69NameTemplate;
+      case 'mod69MaxBox':
+        return mod69MaxBox;
+      case 'mod69ToWebp':
+        return mod69ToWebp;
+      case 'mod69GifToVideo':
+        return mod69GifToVideo;
+      case 'mod69VideoAv1':
+        return mod69VideoAv1;
+      case 'mod69VideoHeight':
+        return mod69VideoHeight;
       case 'zoomButtonPosition':
         return zoomButtonPosition;
       case 'changePageButtonsPosition':
@@ -1416,6 +1467,21 @@ class SettingsHandler {
         break;
       case 'mod69NameTemplate':
         mod69NameTemplate = validatedValue;
+        break;
+      case 'mod69MaxBox':
+        mod69MaxBox = validatedValue;
+        break;
+      case 'mod69ToWebp':
+        mod69ToWebp = validatedValue;
+        break;
+      case 'mod69GifToVideo':
+        mod69GifToVideo = validatedValue;
+        break;
+      case 'mod69VideoAv1':
+        mod69VideoAv1 = validatedValue;
+        break;
+      case 'mod69VideoHeight':
+        mod69VideoHeight = validatedValue;
         break;
       case 'zoomButtonPosition':
         zoomButtonPosition = validatedValue;

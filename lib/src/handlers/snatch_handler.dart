@@ -242,6 +242,7 @@ class SnatchHandler {
           _consumeRetryCurrent,
           folder: item.folder,
           unfavourite: item.unfavourite,
+          original: item.original,
         )
         .listen(
           (Map<String, dynamic> data) {
@@ -404,9 +405,18 @@ class SnatchHandler {
     bool ignoreExists, {
     String? tags,
     bool unfavourite = false,
+    bool original = false,
   }) {
     if (booruItems.isNotEmpty) {
-      final SnatchItem item = SnatchItem(booruItems, cooldown, booru, ignoreExists, folder: mod69FolderFor(tags), unfavourite: unfavourite);
+      final SnatchItem item = SnatchItem(
+        booruItems,
+        cooldown,
+        booru,
+        ignoreExists,
+        folder: mod69FolderFor(tags),
+        unfavourite: unfavourite,
+        original: original,
+      );
       queuedList.add(item);
 
       if (booruItems.length > 1) {
@@ -512,7 +522,11 @@ class SnatchItem {
     this.ignoreExists, {
     this.folder = '',
     this.unfavourite = false,
+    this.original = false,
   });
+
+  /// 69 mod: download the original files (no shrinking / converting)
+  final bool original;
 
   final String folder;
   /// 69 mod: remove each item from favourites after it was downloaded

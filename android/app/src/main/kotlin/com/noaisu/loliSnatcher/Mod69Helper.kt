@@ -58,7 +58,26 @@ object Mod69Helper {
     }
 
     /** Blocking; run off the main thread. Returns null when the helper is missing or failed. */
-    fun process(c: Context, input: File, ext: String): Result? {
+    /**
+     * 69 mod: 69-LoliSnatcher's own convert settings, sent with every file (helper version 4+).
+     * Older helpers ignore them and use their own settings.
+     */
+    fun optionsBundle(o: Map<*, *>?): Bundle? {
+        if (o == null) return null
+        fun i(k: String, d: Int) = (o[k] as? Number)?.toInt() ?: d
+        fun b(k: String, d: Boolean) = o[k] as? Boolean ?: d
+        return Bundle().apply {
+            putBoolean("app_options", true)
+            putInt("max_box", i("maxBox", 1280))
+            putBoolean("to_webp", b("toWebp", true))
+            putBoolean("gif_to_video", b("gifToVideo", true))
+            putBoolean("video_av1", b("videoAv1", true))
+            putInt("video_height", i("videoHeight", 480))
+            putBoolean("cover", b("cover", true))
+        }
+    }
+
+    fun process(c: Context, input: File, ext: String, options: Bundle? = null): Result? {
         if (!isInstalled(c)) return null
         val app = c.applicationContext
         val authority = app.packageName + ".fileprovider"
@@ -83,6 +102,7 @@ object Mod69Helper {
                 putParcelable("out", outUri)
                 putInt("type", typeFor(ext))
                 putString("ext", ext.lowercase())
+                if (options != null) putAll(options)
             }
             val answer = call(app, m) ?: run { out.delete(); return null }
             if (!answer.getBoolean("ok", false)) {

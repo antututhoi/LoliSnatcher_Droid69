@@ -37,7 +37,9 @@ class ImageWriter {
     void Function(CancelToken)? onCancelTokenCreate, {
     String folder = '',
     bool unfavourite = false,
+    bool original = false,
   }) async {
+    // 69 mod: [original] = the full file exactly as the site has it (hold download, or HD on a marked item)
     final String fileName = getFilename(item, booru);
     await setPaths();
     final bool useSaf = Platform.isAndroid && settingsHandler.extPathOverride.isNotEmpty;
@@ -75,16 +77,51 @@ class ImageWriter {
         ...await Tools.getFileCustomHeaders(booru, item: item, checkForReferer: true),
       };
 
-      final String url = ((settingsHandler.snatchMode.isSample && item.sampleURL.isNotEmpty)
+      final String url = ((!original && settingsHandler.snatchMode.isSample && item.sampleURL.isNotEmpty)
           ? item.sampleURL
           : item.fileURL);
+      final bool mod69Convert = Platform.isAndroid && settingsHandler.mod69UseHelper && !original;
 
       final cancelToken = CancelToken();
       if (onCancelTokenCreate != null) {
         onCancelTokenCreate(cancelToken);
       }
 
-      if (Platform.isAndroid && settingsHandler.extPathOverride.isNotEmpty) {
+      if (Platform.isAndroid && settingsHandler.extPathOverride.isNotEmpty && mod69Convert) {
+        // 69 mod: download into the app's cache, convert there, then write only the finished file
+        // to the storage folder (rclone: one upload, not two)
+        final String tmpDir = '${await ServiceHandler.getCacheDir()}mod69_dl/';
+        await Directory(tmpDir).create(recursive: true);
+        final String tmpPath = '$tmpDir${DateTime.now().microsecondsSinceEpoch}.${item.fileExt}';
+        try {
+          await DioNetwork.download(
+            url,
+            tmpPath,
+            options: Options(
+              responseType: ResponseType.bytes,
+              contentType: '*/*',
+            ),
+            headers: headers,
+            onReceiveProgress: onProgress,
+            cancelToken: cancelToken,
+          );
+          final saved = await ServiceHandler.mod69SaveProcessed(
+            tmpPath: tmpPath,
+            fileName: fileNameWoutExt,
+            fileExt: item.fileExt!,
+            mediaType: item.mediaType.toJson(),
+            savePath: '$path/',
+            subDir: folder.isEmpty ? null : folder,
+            options: settingsHandler.mod69HelperOptions,
+          );
+          if (saved == null) throw Exception('Could not save the file to the storage folder');
+        } finally {
+          try {
+            final f = File(tmpPath);
+            if (await f.exists()) await f.delete();
+          } catch (_) {}
+        }
+      } else if (Platform.isAndroid && settingsHandler.extPathOverride.isNotEmpty) {
         await DioNetwork.downloadCustom(
           url,
           '$path/',
@@ -99,7 +136,7 @@ class ImageWriter {
           onReceiveProgress: onProgress,
           cancelToken: cancelToken,
           subDir: folder.isEmpty ? null : folder,
-          mod69Process: settingsHandler.mod69UseHelper,
+          mod69Process: mod69Convert,
         );
       } else {
         await DioNetwork.download(
@@ -114,8 +151,8 @@ class ImageWriter {
           cancelToken: cancelToken,
         );
         // 69 mod: convert with 69-Media Helper (normal folders)
-        if (Platform.isAndroid && settingsHandler.mod69UseHelper) {
-          await ServiceHandler.mod69Process('$path$fileName');
+        if (mod69Convert) {
+          await ServiceHandler.mod69Process('$path$fileName', options: settingsHandler.mod69HelperOptions);
         }
       }
 
@@ -243,6 +280,7 @@ class ImageWriter {
     bool Function()? onRetryCurrent, {
     String folder = '',
     bool unfavourite = false,
+    bool original = false,
   }) async* {
     int snatchedCounter = 1;
     final List<BooruItem> existsList = [], failedList = [], cancelledList = [];
@@ -264,6 +302,7 @@ class ImageWriter {
         onCancelTokenCreate,
         folder: folder,
         unfavourite: unfavourite,
+        original: original,
       );
       if (snatchResult == null) {
         existsList.add(snatched[i]);

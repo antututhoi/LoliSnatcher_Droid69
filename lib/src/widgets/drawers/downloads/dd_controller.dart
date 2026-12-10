@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
 
+import 'package:lolisnatcher/src/mod69/hd.dart';
 import 'package:lolisnatcher/src/data/booru.dart';
 import 'package:lolisnatcher/src/data/booru_item.dart';
 import 'package:lolisnatcher/src/handlers/booru_handler.dart';
@@ -38,7 +39,7 @@ class DownloadsDrawerController {
 
   void clearHandlerCache() => _handlerCache.clear();
 
-  Future<void> onStartSnatching(BuildContext context, bool isLongTap) async {
+  Future<void> onStartSnatching(BuildContext context, bool isLongTap, {bool original = false}) async {
     if (!await setPermissions()) {
       FlashElements.showSnackbar(
         context: context,
@@ -61,12 +62,28 @@ class DownloadsDrawerController {
     }
 
     if (currentSelected.isNotEmpty) {
-      snatchHandler.queue(
-        [...currentSelected],
-        currentBooru,
-        settingsHandler.snatchCooldown,
-        isLongTap,
-      );
+      // 69 mod: items marked "HD" go in their own queue as original files
+      final hd = original ? <BooruItem>[] : currentSelected.where(Mod69Hd.has).toList();
+      final normal = currentSelected.where((e) => !hd.contains(e)).toList();
+      if (normal.isNotEmpty) {
+        snatchHandler.queue(
+          normal,
+          currentBooru,
+          settingsHandler.snatchCooldown,
+          isLongTap || original,
+          original: original,
+        );
+      }
+      if (hd.isNotEmpty) {
+        snatchHandler.queue(
+          hd,
+          currentBooru,
+          settingsHandler.snatchCooldown,
+          true,
+          original: true,
+        );
+      }
+      Mod69Hd.keys.clear();
       if (settingsHandler.favouriteOnSnatch) {
         await currentTab.updateFavForMultipleItems(
           currentSelected,

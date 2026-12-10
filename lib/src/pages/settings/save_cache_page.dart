@@ -31,6 +31,9 @@ class _SaveCachePageState extends State<SaveCachePage> {
   final TextEditingController snatchCooldownController = TextEditingController();
   final TextEditingController cacheSizeController = TextEditingController();
   final TextEditingController mod69NameController = TextEditingController();
+  final TextEditingController mod69MaxBoxController = TextEditingController();
+  bool mod69ToWebp = true, mod69GifToVideo = true, mod69VideoAv1 = true;
+  int mod69VideoHeight = 480;
   String mod69Picker = 'materialfiles';
 
   late VideoCacheMode videoCacheMode;
@@ -72,6 +75,11 @@ class _SaveCachePageState extends State<SaveCachePage> {
     mod69TabFolders = settingsHandler.mod69TabFolders;
     mod69UseHelper = settingsHandler.mod69UseHelper;
     mod69NameController.text = settingsHandler.mod69NameTemplate;
+    mod69MaxBoxController.text = settingsHandler.mod69MaxBox.toString();
+    mod69ToWebp = settingsHandler.mod69ToWebp;
+    mod69GifToVideo = settingsHandler.mod69GifToVideo;
+    mod69VideoAv1 = settingsHandler.mod69VideoAv1;
+    mod69VideoHeight = settingsHandler.mod69VideoHeight;
     if (Platform.isAndroid) {
       ServiceHandler.mod69PickerGet().then((v) {
         if (mounted && v != null) setState(() => mod69Picker = v);
@@ -89,6 +97,7 @@ class _SaveCachePageState extends State<SaveCachePage> {
   @override
   void dispose() {
     snatchCooldownController.dispose();
+    mod69MaxBoxController.dispose();
     cacheSizeController.dispose();
     isolate?.kill(priority: Isolate.immediate);
     isolate = null;
@@ -142,6 +151,11 @@ class _SaveCachePageState extends State<SaveCachePage> {
     settingsHandler.mod69TabFolders = mod69TabFolders;
     settingsHandler.mod69UseHelper = mod69UseHelper;
     settingsHandler.mod69NameTemplate = mod69NameController.text.trim();
+    settingsHandler.mod69MaxBox = int.tryParse(mod69MaxBoxController.text.trim()) ?? 1280;
+    settingsHandler.mod69ToWebp = mod69ToWebp;
+    settingsHandler.mod69GifToVideo = mod69GifToVideo;
+    settingsHandler.mod69VideoAv1 = mod69VideoAv1;
+    settingsHandler.mod69VideoHeight = mod69VideoHeight;
     settingsHandler.mediaCache = mediaCache;
     settingsHandler.thumbnailCache = thumbnailCache;
     settingsHandler.videoCacheMode = videoCacheMode;
@@ -327,8 +341,51 @@ class _SaveCachePageState extends State<SaveCachePage> {
                   });
                 },
                 title: '69- Convert downloads with 69-Media Helper',
-                subtitle: const Text('Size / quality, GIF to MP4 (kept as GIF if MP4 is bigger), WebM, cover in videos – set in the helper'),
+                subtitle: const Text('Uses the settings below (only for this app). Hold download for the original file.'),
               ),
+              if (mod69UseHelper) ...[
+                SettingsTextInput(
+                  controller: mod69MaxBoxController,
+                  title: '69- Max picture size (box, 0 = full size)',
+                  inputType: TextInputType.number,
+                  inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+                  resetText: () => '1280',
+                  numberButtons: true,
+                  numberStep: 160,
+                  numberMin: 0,
+                  numberMax: 20000,
+                  subtitle: const Text('Pictures and GIFs fit inside this many pixels wide and high, keeping their shape. Only made smaller.'),
+                ),
+                SettingsToggle(
+                  value: mod69ToWebp,
+                  onChanged: (v) => setState(() => mod69ToWebp = v),
+                  title: '69- Pictures to WebP',
+                  subtitle: const Text('Kept only when the WebP is smaller'),
+                ),
+                SettingsToggle(
+                  value: mod69GifToVideo,
+                  onChanged: (v) => setState(() => mod69GifToVideo = v),
+                  title: '69- GIF to AV1 MP4',
+                  subtitle: const Text('With a cover picture inside. The GIF is kept when the MP4 is bigger'),
+                ),
+                SettingsToggle(
+                  value: mod69VideoAv1,
+                  onChanged: (v) => setState(() => mod69VideoAv1 = v),
+                  title: '69- Videos to AV1 MP4',
+                  subtitle: const Text('With a cover picture inside. Kept as downloaded when AV1 is not smaller. Slow on phones without an AV1 chip'),
+                ),
+                if (mod69VideoAv1)
+                  SettingsDropdown<int>(
+                    value: const [360, 480, 540, 720, 1080].contains(mod69VideoHeight) ? mod69VideoHeight : 480,
+                    items: const [360, 480, 540, 720, 1080],
+                    onChanged: (int? v) {
+                      if (v == null) return;
+                      setState(() => mod69VideoHeight = v);
+                    },
+                    title: '69- Video size (only made smaller)',
+                    itemTitleBuilder: (int? v) => '${v}p',
+                  ),
+              ],
               if (Platform.isAndroid)
                 SettingsDropdown<String>(
                   value: mod69Picker,

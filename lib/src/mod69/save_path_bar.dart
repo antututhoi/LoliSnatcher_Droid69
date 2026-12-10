@@ -15,14 +15,21 @@ String mod69ReadablePath(String raw) {
     final uri = Uri.tryParse(s);
     final segs = uri?.pathSegments ?? const <String>[];
     final treeAt = segs.indexOf('tree');
-    String doc = treeAt >= 0 && treeAt + 1 < segs.length ? segs[treeAt + 1] : (segs.isNotEmpty ? segs.last : s);
+    final docAt = segs.indexOf('document');
+    // 69 mod: a ".../tree/<root>/document/<folder>" link points at <folder>, not at the root
+    String doc = docAt >= 0 && docAt + 1 < segs.length
+        ? segs[docAt + 1]
+        : treeAt >= 0 && treeAt + 1 < segs.length
+        ? segs[treeAt + 1]
+        : (segs.isNotEmpty ? segs.last : s);
     doc = Uri.decodeComponent(doc);
     final host = uri?.host ?? '';
     if (doc.startsWith('file://')) doc = doc.substring(7);
     if (doc.startsWith('primary:')) {
       doc = 'Internal/${doc.substring(8)}';
     } else if (host.contains('rclone') || host.contains('rsaf')) {
-      doc = 'rclone: $doc';
+      final i = doc.indexOf(':');
+      doc = i >= 0 ? 'rclone/${doc.substring(0, i)}/${doc.substring(i + 1)}' : 'rclone/$doc';
     } else if (doc.contains(':') && !doc.startsWith('/')) {
       final i = doc.indexOf(':');
       doc = '${doc.substring(0, i)}/${doc.substring(i + 1)}';
@@ -137,6 +144,78 @@ class Mod69FavouritesSnatchButton extends StatelessWidget {
       leading: const Icon(Icons.favorite_border),
       title: const Text('Download favourites of this tab, then remove them'),
       onTap: () => _run(context),
+    );
+  }
+}
+
+/// 69 mod: the last part of where downloads go now (tab folder, or the storage folder's name).
+String mod69SaveFolderShort() {
+  final folder = SnatchHandler.mod69FolderFor(null);
+  if (folder.isNotEmpty) return folder;
+  final parts = mod69ReadablePath(SettingsHandler.instance.extPathOverride).split(' / ');
+  return parts.isEmpty ? '' : parts.last;
+}
+
+/// 69 mod: small "folder name" label next to the download button in the viewer; tap = full path + Change.
+class Mod69FolderChip extends StatelessWidget {
+  const Mod69FolderChip({super.key});
+
+  Future<void> _show(BuildContext context) async {
+    final settings = SettingsHandler.instance;
+    final folder = SnatchHandler.mod69FolderFor(null);
+    final path = mod69ReadablePath(settings.extPathOverride);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Saving to'),
+        content: Text(folder.isEmpty ? path : '$path / $folder'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Close')),
+          if (Platform.isAndroid)
+            FilledButton(
+              onPressed: () async {
+                Navigator.of(ctx).pop();
+                final String newPath = await ServiceHandler.setExtDir();
+                if (newPath.isEmpty) return;
+                settings.extPathOverride = newPath;
+                await settings.saveSettings(restate: false);
+              },
+              child: const Text('Change folder'),
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final name = mod69SaveFolderShort();
+    if (name.isEmpty) return const SizedBox.shrink();
+    return Tooltip(
+      message: 'Saving to',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _show(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.folder_outlined, size: 16),
+              const SizedBox(width: 3),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 96),
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

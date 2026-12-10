@@ -62,12 +62,14 @@ class MainActivity: FlutterFragmentActivity() {
     private val activeFiles = Collections.synchronizedMap(mutableMapOf<Uri, OutputStream?>())
     // 69 mod: SAF writes run off the main thread, one after another (keeps the UI smooth on slow providers like rclone)
     private val mod69SafIo = Executors.newSingleThreadExecutor()
+    // 69 mod: converting can take minutes (AV1), so it gets its own thread
+    private val mod69ConvertIo = Executors.newSingleThreadExecutor()
     private val mod69SubDirs = Collections.synchronizedMap(mutableMapOf<String, DocumentFile>())
     // 69 mod: folder + name of every SAF file made, so a converted copy can replace it
     private val mod69SafParents = Collections.synchronizedMap(mutableMapOf<Uri, Pair<DocumentFile, String>>())
 
     /** 69 mod: run the finished download through 69-Media Helper. Returns the (maybe new) uri or path. */
-    private fun mod69ProcessDownload(target: String): Any {
+    private fun mod69ProcessDownload(target: String, options: Bundle? = null): Any {
         if (!Mod69Helper.isInstalled(applicationContext)) return target
         val isSaf = target.startsWith("content://")
         val name: String
@@ -85,7 +87,7 @@ class MainActivity: FlutterFragmentActivity() {
         }
         val ext = name.substringAfterLast('.', "")
         val r = try {
-            Mod69Helper.process(applicationContext, tmp, ext)
+            Mod69Helper.process(applicationContext, tmp, ext, options)
         } catch (e: Exception) {
             Log.w("Mod69", "helper failed", e)
             null
@@ -124,8 +126,105 @@ class MainActivity: FlutterFragmentActivity() {
         // 69 mod: info goes to the "Downloaded" list in the downloads panel (no short popup)
         return mapOf("path" to result, "name" to newName, "old" to r.originalSize, "new" to r.finalSize)
     }
-    private fun mod69Io(result: MethodChannel.Result, block: () -> Any?) {
-        mod69SafIo.execute {
+    /**
+     * 69 mod: a download that was saved to the app's cache first goes through 69-Media Helper there,
+     * then only the finished file is written to the storage folder (rclone / SAF: one upload instead of two).
+     */
+    private fun mod69SaveProcessed(
+        tmpPath: String, fileName: String, fileExt: String, mediaType: String,
+        savePath: String, subDir: String?, options: Bundle?, original: Boolean,
+    ): Any {
+        val tmp = File(tmpPath)
+        if (!tmp.isFile) throw IOException("downloaded file is missing")
+        val oldSize = tmp.length()
+        var file = tmp
+        var ext = fileExt
+        var mime: String? = null
+        var suffix = ""
+        val r = if (!original && Mod69Helper.isInstalled(applicationContext)) {
+            try {
+                Mod69Helper.process(applicationContext, tmp, fileExt, options)
+            } catch (e: Exception) {
+                Log.w("Mod69", "helper failed", e)
+                null
+            }
+        } else null
+        if (r != null && r.changed) {
+            file = r.file
+            ext = r.extension
+            mime = r.mime
+            suffix = r.suffix
+        }
+        val name = fileName + suffix
+        try {
+            val m = mime ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
+                ?: (if (mediaType == "video") "video/$ext" else "image/$ext")
+            val uri = mod69CreateSafDoc(savePath, subDir, m, "$name.$ext") ?: throw IOException("could not create the file in the folder")
+            contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out, 1 shl 20) } }
+                ?: throw IOException("could not write to the folder")
+            return mapOf("path" to uri.toString(), "name" to "$name.$ext", "old" to oldSize, "new" to file.length(),
+                "changed" to (r != null && r.changed))
+        } finally {
+            if (file.absolutePath != tmp.absolutePath) file.delete()
+            tmp.delete()
+        }
+    }
+
+    /** 69 mod: makes a file in the save folder (and its tab sub folder). */
+    private fun mod69CreateSafDoc(savePath: String, subDir: String?, mime: String, displayName: String): Uri? {
+        val root = DocumentFile.fromTreeUri(applicationContext, Uri.parse(savePath)) ?: return null
+        val dir = if (!subDir.isNullOrBlank()) {
+            val key = "$savePath|$subDir"
+            mod69SubDirs[key] ?: (root.findFile(subDir)?.takeIf { it.isDirectory } ?: root.createDirectory(subDir))
+                ?.also { mod69SubDirs[key] = it }
+        } else root
+        return dir?.createFile(mime, displayName)?.uri
+    }
+
+    /**
+     * 69 mod: can the app write into the storage folder? Returns "ok" or the reason.
+     * rclone / RSAF can be slow to answer right after the phone starts or when it is still unlocking,
+     * so it tries a few times, first with a folder (some providers refuse small text files).
+     */
+    private fun mod69TestFolder(uriString: String): String {
+        val uri = Uri.parse(uriString)
+        val granted = contentResolver.persistedUriPermissions.any {
+            it.isWritePermission && (uriString.startsWith(it.uri.toString()) ||
+                runCatching { DocumentsContract.getTreeDocumentId(it.uri) == DocumentsContract.getTreeDocumentId(uri) }.getOrDefault(false))
+        }
+        if (!granted) return "The app has no saved permission for this folder (pick it again)"
+        var last = "unknown error"
+        for (attempt in 1..4) {
+            try {
+                val dir = DocumentFile.fromTreeUri(applicationContext, uri)
+                    ?: throw IOException("the folder link is not valid")
+                if (!dir.exists()) throw IOException("the folder can't be reached (is rclone / RSAF running and unlocked?)")
+                val testDir = dir.createDirectory(".69test" + System.currentTimeMillis())
+                if (testDir != null) {
+                    runCatching { testDir.delete() }
+                    return "ok"
+                }
+                val testFile = dir.createFile("application/octet-stream", ".69test" + System.currentTimeMillis())
+                if (testFile != null) {
+                    runCatching { contentResolver.openOutputStream(testFile.uri)?.use { it.write(1) } }
+                    runCatching { testFile.delete() }
+                    return "ok"
+                }
+                if (dir.canWrite()) return "ok"
+                throw IOException("the folder refused a new file")
+            } catch (e: Exception) {
+                last = e.message ?: e.javaClass.simpleName
+                Log.w("Mod69", "folder test $attempt failed", e)
+            }
+            Thread.sleep(1500L * attempt)
+        }
+        return last
+    }
+
+    private fun mod69Io(result: MethodChannel.Result, block: () -> Any?) = mod69Io(result, mod69SafIo, block)
+
+    private fun mod69Io(result: MethodChannel.Result, executor: java.util.concurrent.Executor, block: () -> Any?) {
+        executor.execute {
             val r = try { Result.success(block()) } catch (e: Throwable) { Result.failure(e) }
             runOnUiThread {
                 r.fold({ result.success(it) }, { result.error("SAF_IO", it.message, null) })
@@ -414,8 +513,9 @@ class MainActivity: FlutterFragmentActivity() {
                     }
                     "mod69Process" -> {
                         val target = call.argument<String>("target")
+                        val options = Mod69Helper.optionsBundle(call.argument<Map<String, Any?>>("options"))
                         if (target != null) {
-                            mod69Io(result) { mod69ProcessDownload(target) }
+                            mod69Io(result) { mod69ProcessDownload(target, options) }
                         } else {
                             result.error("INVALID_ARGUMENT", "target is null", null)
                         }
@@ -486,44 +586,31 @@ class MainActivity: FlutterFragmentActivity() {
                     "testSAF" -> {
                         val uri: String? = call.argument("uri")
                         if (uri != null) {
-                            val permissions =
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-                                        this.contentResolver.persistedUriPermissions.filter { it.isReadPermission && it.isWritePermission }
-                                    } else {
-                                        emptyList()
-                                    }
-
+                            val permissions = contentResolver.persistedUriPermissions.filter { it.isReadPermission && it.isWritePermission }
                             if (permissions.isEmpty()) {
                                 methodResult = result
                                 requestDirectoryAccess()
                             } else {
-                                // 69 mod: test in the background with a normal mime type (rclone / RSAF refused "text/*"
-                                // and blocked the screen); a writable folder also counts as OK
-                                mod69Io(result) {
-                                    var testFile: DocumentFile? = null
-                                    try {
-                                        val docFile: DocumentFile? = DocumentFile.fromTreeUri(applicationContext, Uri.parse(uri))
-                                        val newFile = docFile?.createFile("text/plain", "testpersist.txt")
-                                        testFile = newFile
-                                        if (newFile != null) {
-                                            contentResolver.openOutputStream(newFile.uri)?.use { it.write("test writing".toByteArray()) }
-                                            "ok"
-                                        } else if (docFile != null && docFile.canWrite()) {
-                                            "ok"
-                                        } else {
-                                            throw IllegalStateException("cannot write to folder")
-                                        }
-                                    } finally {
-                                        try {
-                                            testFile?.delete()
-                                        } catch (e: Exception) {
-                                            Log.e("MainActivity", "Error cleaning up SAF test file", e)
-                                        }
-                                    }
-                                }
+                                // 69 mod: background test with retries; answers "ok" or the reason it failed
+                                mod69Io(result) { mod69TestFolder(uri) }
                             }
                         } else {
                             result.error("INVALID_ARGUMENT", "URI is null", null)
+                        }
+                    }
+                    "mod69SaveProcessed" -> {
+                        val tmpPath = call.argument<String>("tmpPath")
+                        val fileName = call.argument<String>("fileName")
+                        val fileExt = call.argument<String>("fileExt")
+                        val mediaType = call.argument<String>("mediaType") ?: "image"
+                        val savePath = call.argument<String>("savePath")
+                        val subDir = call.argument<String?>("subDir")
+                        val options = Mod69Helper.optionsBundle(call.argument<Map<String, Any?>>("options"))
+                        val original = call.argument<Boolean>("original") ?: false
+                        if (tmpPath != null && fileName != null && fileExt != null && savePath != null) {
+                            mod69Io(result, mod69ConvertIo) { mod69SaveProcessed(tmpPath, fileName, fileExt, mediaType, savePath, subDir, options, original) }
+                        } else {
+                            result.error("INVALID_ARGUMENT", "One or more arguments are null", null)
                         }
                     }
                     "openLinkDefaults" -> {

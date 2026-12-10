@@ -35,15 +35,16 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > android/app/upload-keystore.jks
           printf 'storePassword=ytdlnis123\nkeyPassword=ytdlnis123\nkeyAlias=key0\nstoreFile=upload-keystore.jks\n' > android/key.properties
 
-      - name: Build (arm64 only)
+      - name: Build (arm64 for phones + x86_64 test copy for the virtual phone)
         run: |
           sh gen_config.sh
           flutter pub get
-          flutter build apk --release --target-platform android-arm64 \
+          flutter build apk --release --target-platform android-arm64,android-x64 --split-per-abi \
             --build-number=$((6000 + GITHUB_RUN_NUMBER)) \
             --dart-define=LS_IS_STORE=false \
             --dart-define-from-file=./config/secrets.json
-          mv build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/69-LoliSnatcher-${GITHUB_RUN_NUMBER}.apk"
+          mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "build/app/outputs/flutter-apk/69-LoliSnatcher-${GITHUB_RUN_NUMBER}.apk"
+          mv build/app/outputs/flutter-apk/app-x86_64-release.apk "build/app/outputs/flutter-apk/69-LoliSnatcher-${GITHUB_RUN_NUMBER}-x86_64-test-only.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

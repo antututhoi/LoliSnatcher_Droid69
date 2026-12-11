@@ -2,10 +2,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import 'package:get/get.dart';
+
 import 'package:lolisnatcher/src/handlers/search_handler.dart';
 import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/handlers/snatch_handler.dart';
+import 'package:lolisnatcher/src/handlers/viewer_handler.dart';
 
 /// 69 mod: makes a storage uri / path readable, e.g. "Internal / Pictures / Loli".
 String mod69ReadablePath(String raw) {
@@ -82,8 +85,7 @@ class _Mod69SavePathBarState extends State<Mod69SavePathBar> {
                     Text('Saving to', style: Theme.of(context).textTheme.labelSmall),
                     Text(
                       folder.isEmpty ? path : '$path / $folder',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      // 69 mod: full path, as many lines as needed
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ],
@@ -160,7 +162,9 @@ String mod69SaveFolderShort() {
 class Mod69FolderChip extends StatelessWidget {
   const Mod69FolderChip({super.key});
 
-  Future<void> _show(BuildContext context) async {
+  static Future<void> show(BuildContext context) => _show(context);
+
+  static Future<void> _show(BuildContext context) async {
     final settings = SettingsHandler.instance;
     final folder = SnatchHandler.mod69FolderFor(null);
     final path = mod69ReadablePath(settings.extPathOverride);
@@ -217,5 +221,73 @@ class Mod69FolderChip extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// 69 mod: "Saving to …" row at the top of the full picture viewer.
+/// Same look as the buttons bar (see HideableAppBar). [statusPadding] = leave room for the phone's status bar.
+class Mod69ViewerFolderRow extends StatelessWidget {
+  const Mod69ViewerFolderRow({this.statusPadding = true, super.key});
+
+  static const double height = 32;
+
+  final bool statusPadding;
+
+  static bool get visible => Platform.isAndroid && mod69SaveFolderShort().isNotEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    final folder = SnatchHandler.mod69FolderFor(null);
+    final path = mod69ReadablePath(SettingsHandler.instance.extPathOverride);
+    return Padding(
+      padding: EdgeInsets.only(top: statusPadding ? MediaQuery.paddingOf(context).top : 0),
+      child: InkWell(
+        onTap: () => Mod69FolderChip.show(context),
+        child: SizedBox(
+          height: height,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                const Icon(Icons.folder_outlined, size: 16, color: Colors.white),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    folder.isEmpty ? path : '$path / $folder',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 69 mod: the folder row on its own, at the top, when the buttons bar is at the bottom.
+class Mod69ViewerFolderBar extends StatelessWidget implements PreferredSizeWidget {
+  const Mod69ViewerFolderBar({super.key});
+
+  @override
+  Size get preferredSize => const Size.fromHeight(Mod69ViewerFolderRow.height);
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      if (!ViewerHandler.instance.displayAppbar.value) return const SizedBox.shrink();
+      // same background as the buttons bar
+      return const Material(
+        color: Colors.transparent,
+        elevation: 1,
+        clipBehavior: Clip.antiAlias,
+        shadowColor: Colors.black54,
+        surfaceTintColor: Colors.transparent,
+        child: Mod69ViewerFolderRow(),
+      );
+    });
   }
 }

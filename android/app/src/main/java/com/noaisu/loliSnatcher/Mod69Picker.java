@@ -63,7 +63,8 @@ public final class Mod69Picker {
 
     private static boolean resolves(Context c, Intent i) {
         try {
-            return !c.getPackageManager().queryIntentActivities(i, PackageManager.MATCH_DEFAULT_ONLY).isEmpty();
+            // 69 mod: no MATCH_DEFAULT_ONLY: some file managers (MiXplorer) answer without the DEFAULT category
+            return !c.getPackageManager().queryIntentActivities(i, 0).isEmpty();
         } catch (Exception e) {
             return false;
         }
@@ -72,7 +73,15 @@ public final class Mod69Picker {
     private static Intent withPackage(Context c, Intent intent, String[] packages) {
         for (String p : packages) {
             Intent t = new Intent(intent).setPackage(p);
-            if (resolves(c, t)) return t;
+            try {
+                // 69 mod: point at the exact screen, so it opens even without the DEFAULT category
+                List<ResolveInfo> list = c.getPackageManager().queryIntentActivities(t, 0);
+                if (!list.isEmpty()) {
+                    ResolveInfo r = list.get(0);
+                    return t.setClassName(r.activityInfo.packageName, r.activityInfo.name);
+                }
+            } catch (Exception ignored) {
+            }
         }
         return null;
     }
@@ -96,6 +105,14 @@ public final class Mod69Picker {
         Intent out = null;
         if (MATERIAL_FILES.equals(choice)) out = withPackage(c, intent, MF);
         else if (MIXPLORER.equals(choice)) out = withPackage(c, intent, MX);
+        if (out == null && !SYSTEM.equals(choice)) {
+            // 69 mod: say it instead of silently opening the phone's picker
+            try {
+                android.widget.Toast.makeText(c, choiceName(c) + " can't pick this here, using the phone's picker",
+                        android.widget.Toast.LENGTH_LONG).show();
+            } catch (Exception ignored) {
+            }
+        }
         return out != null ? out : system(c, intent);
     }
 }

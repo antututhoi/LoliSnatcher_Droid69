@@ -174,6 +174,7 @@ class SettingsHandler {
     'gifToVideo': mod69GifToVideo,
     'videoAv1': mod69VideoAv1,
     'videoHeight': mod69VideoHeight,
+    'webpQuality': mod69WebpQuality,
     'cover': true,
   };
   // 69 mod: what 69-Media Helper does with downloads (only for this app)
@@ -182,6 +183,8 @@ class SettingsHandler {
   bool mod69GifToVideo = true;
   bool mod69VideoAv1 = true;
   int mod69VideoHeight = 480;
+  int mod69WebpQuality = 85; // 10..100
+  int mod69SpeedLimit = 0; // KB/s per download, 0 = no limit
   bool autoPlayEnabled = true;
   bool loadingGif = false;
   bool thumbnailCache = true;
@@ -594,6 +597,20 @@ class SettingsHandler {
       'step': 1,
       'upperLimit': 4320,
       'lowerLimit': 144,
+    },
+    'mod69WebpQuality': {
+      'type': 'int',
+      'default': 85,
+      'step': 1,
+      'upperLimit': 100,
+      'lowerLimit': 10,
+    },
+    'mod69SpeedLimit': {
+      'type': 'int',
+      'default': 0,
+      'step': 1,
+      'upperLimit': 1000000,
+      'lowerLimit': 0,
     },
     'autoPlayEnabled': {
       'type': 'bool',
@@ -1206,6 +1223,10 @@ class SettingsHandler {
         return mod69VideoAv1;
       case 'mod69VideoHeight':
         return mod69VideoHeight;
+      case 'mod69WebpQuality':
+        return mod69WebpQuality;
+      case 'mod69SpeedLimit':
+        return mod69SpeedLimit;
       case 'zoomButtonPosition':
         return zoomButtonPosition;
       case 'changePageButtonsPosition':
@@ -1482,6 +1503,12 @@ class SettingsHandler {
         break;
       case 'mod69VideoHeight':
         mod69VideoHeight = validatedValue;
+        break;
+      case 'mod69WebpQuality':
+        mod69WebpQuality = validatedValue;
+        break;
+      case 'mod69SpeedLimit':
+        mod69SpeedLimit = validatedValue;
         break;
       case 'zoomButtonPosition':
         zoomButtonPosition = validatedValue;

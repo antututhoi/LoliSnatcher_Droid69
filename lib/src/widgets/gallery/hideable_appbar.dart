@@ -64,7 +64,13 @@ class HideableAppBar extends StatefulWidget implements PreferredSizeWidget {
   double get defaultHeight => kToolbarHeight; // 56
 
   @override
-  Size get preferredSize => Size.fromHeight(defaultHeight);
+  Size get preferredSize => Size.fromHeight(
+    defaultHeight +
+        // 69 mod: "Saving to" row above the buttons
+        (SettingsHandler.instance.galleryBarPosition.isTop && Mod69ViewerFolderRow.visible
+            ? Mod69ViewerFolderRow.height
+            : 0),
+  );
 
   @override
   State<HideableAppBar> createState() => _HideableAppBarState();
@@ -225,10 +231,6 @@ class _HideableAppBarState extends State<HideableAppBar> {
       buttonList = filteredButtonOrder;
     }
     for (final button in buttonList) {
-      // 69 mod: where the download goes, next to the download button
-      if (button.isSnatch && Platform.isAndroid) {
-        actions.add(const Mod69FolderChip(key: ValueKey('mod69_folder')));
-      }
       actions.add(
         ToolbarAction(
           key: ValueKey(button.name),
@@ -1422,7 +1424,10 @@ class _HideableAppBarState extends State<HideableAppBar> {
               final String formattedViewedIndex = (pageVal + 1).toString();
               final String formattedTotal = fetched.length.toString();
 
-              return AppBar(
+              // 69 mod: "Saving to" row on top, same background as the buttons
+              final bool mod69Folder = isOnTop && Mod69ViewerFolderRow.visible;
+              final bar = AppBar(
+                primary: !mod69Folder,
                 // toolbarHeight: widget.defaultHeight,
                 elevation: 0,
                 backgroundColor: Colors.transparent,
@@ -1442,6 +1447,14 @@ class _HideableAppBarState extends State<HideableAppBar> {
                   ),
                 ),
                 actions: getActions(),
+              );
+              if (!mod69Folder) return bar;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Mod69ViewerFolderRow(),
+                  bar,
+                ],
               );
             },
           ),

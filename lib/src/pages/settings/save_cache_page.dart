@@ -34,6 +34,7 @@ class _SaveCachePageState extends State<SaveCachePage> {
   final TextEditingController mod69MaxBoxController = TextEditingController();
   bool mod69ToWebp = true, mod69GifToVideo = true, mod69VideoAv1 = true;
   int mod69VideoHeight = 480;
+  int mod69WebpQuality = 85, mod69SpeedLimit = 0;
   String mod69Picker = 'materialfiles';
 
   late VideoCacheMode videoCacheMode;
@@ -80,6 +81,8 @@ class _SaveCachePageState extends State<SaveCachePage> {
     mod69GifToVideo = settingsHandler.mod69GifToVideo;
     mod69VideoAv1 = settingsHandler.mod69VideoAv1;
     mod69VideoHeight = settingsHandler.mod69VideoHeight;
+    mod69WebpQuality = settingsHandler.mod69WebpQuality;
+    mod69SpeedLimit = settingsHandler.mod69SpeedLimit;
     if (Platform.isAndroid) {
       ServiceHandler.mod69PickerGet().then((v) {
         if (mounted && v != null) setState(() => mod69Picker = v);
@@ -156,6 +159,8 @@ class _SaveCachePageState extends State<SaveCachePage> {
     settingsHandler.mod69GifToVideo = mod69GifToVideo;
     settingsHandler.mod69VideoAv1 = mod69VideoAv1;
     settingsHandler.mod69VideoHeight = mod69VideoHeight;
+    settingsHandler.mod69WebpQuality = mod69WebpQuality;
+    settingsHandler.mod69SpeedLimit = mod69SpeedLimit;
     settingsHandler.mediaCache = mediaCache;
     settingsHandler.thumbnailCache = thumbnailCache;
     settingsHandler.videoCacheMode = videoCacheMode;
@@ -362,6 +367,18 @@ class _SaveCachePageState extends State<SaveCachePage> {
                   title: '69- Pictures to WebP',
                   subtitle: const Text('Kept only when the WebP is smaller'),
                 ),
+                if (mod69ToWebp)
+                  SettingsDropdown<int>(
+                    value: const [50, 60, 70, 75, 80, 85, 90, 95, 100].contains(mod69WebpQuality) ? mod69WebpQuality : 85,
+                    items: const [50, 60, 70, 75, 80, 85, 90, 95, 100],
+                    onChanged: (int? v) {
+                      if (v == null) return;
+                      setState(() => mod69WebpQuality = v);
+                    },
+                    title: '69- WebP quality',
+                    subtitle: const Text('Higher = better picture, bigger file'),
+                    itemTitleBuilder: (int? v) => v == 85 ? '85 (default)' : '$v',
+                  ),
                 SettingsToggle(
                   value: mod69GifToVideo,
                   onChanged: (v) => setState(() => mod69GifToVideo = v),
@@ -386,6 +403,24 @@ class _SaveCachePageState extends State<SaveCachePage> {
                     itemTitleBuilder: (int? v) => '${v}p',
                   ),
               ],
+              SettingsDropdown<int>(
+                value: const [0, 256, 512, 1024, 2048, 5120].contains(mod69SpeedLimit) ? mod69SpeedLimit : 0,
+                items: const [0, 256, 512, 1024, 2048, 5120],
+                onChanged: (int? v) {
+                  if (v == null) return;
+                  setState(() => mod69SpeedLimit = v);
+                },
+                title: '69- Download speed limit',
+                subtitle: const Text('Per file being downloaded'),
+                itemTitleBuilder: (int? v) => switch (v) {
+                  0 => 'No limit',
+                  256 => '256 KB/s',
+                  512 => '512 KB/s',
+                  1024 => '1 MB/s',
+                  2048 => '2 MB/s',
+                  _ => '5 MB/s',
+                },
+              ),
               if (Platform.isAndroid)
                 SettingsDropdown<String>(
                   value: mod69Picker,

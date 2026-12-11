@@ -73,6 +73,7 @@ object Mod69Helper {
             putBoolean("gif_to_video", b("gifToVideo", true))
             putBoolean("video_av1", b("videoAv1", true))
             putInt("video_height", i("videoHeight", 480))
+            putInt("webp_quality", i("webpQuality", 85))
             putBoolean("cover", b("cover", true))
         }
     }

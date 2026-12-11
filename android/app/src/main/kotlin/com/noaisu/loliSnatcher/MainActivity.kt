@@ -711,8 +711,12 @@ class MainActivity: FlutterFragmentActivity() {
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or
                     Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         }
-
-        startActivityForResult(intent, 1)
+        // 69 mod: follows the chosen picker too
+        try {
+            startActivityForResult(Mod69Picker.apply(this, intent), 1)
+        } catch (e: Exception) {
+            startActivityForResult(intent, 1)
+        }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

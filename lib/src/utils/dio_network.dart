@@ -2,6 +2,8 @@ import 'dart:typed_data';
 // ignore_for_file: invalid_use_of_internal_member
 
 import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 
@@ -292,6 +294,27 @@ class DioNetwork {
     return res;
   }
 
+  /// 69 mod: slows a download stream down to the "Download speed limit" setting (KB/s, 0 = no limit)
+  static Stream<Uint8List> mod69Throttle(Stream<Uint8List> source) async* {
+    final int kb = SettingsHandler.instance.mod69SpeedLimit;
+    if (kb <= 0) {
+      yield* source;
+      return;
+    }
+    final int bytesPerSecond = kb * 1024;
+    final watch = Stopwatch()..start();
+    int sent = 0;
+    await for (final chunk in source) {
+      for (int start = 0; start < chunk.length; start += 16384) {
+        final part = Uint8List.sublistView(chunk, start, math.min(start + 16384, chunk.length));
+        sent += part.length;
+        final int waitMs = (sent * 1000 ~/ bytesPerSecond) - watch.elapsedMilliseconds;
+        if (waitMs > 0) await Future<void>.delayed(Duration(milliseconds: waitMs));
+        yield part;
+      }
+    }
+  }
+
   static Future<Response> download(
     String url,
     String savePath, {
@@ -306,6 +329,43 @@ class DioNetwork {
   }) async {
     final client = customInterceptor != null ? customInterceptor(getClient()) : getClient();
     final urlAndQuery = separateUrlAndQueryParams(url, queryParameters);
+
+    // 69 mod: with a speed limit, read the stream ourselves and write it slowly
+    if (SettingsHandler.instance.mod69SpeedLimit > 0) {
+      final opts = DioMixin.checkOptions('GET', mergeOptions(options, headers));
+      opts.responseType = ResponseType.stream;
+      final Response<ResponseBody> res;
+      try {
+        res = await client.request<ResponseBody>(
+          urlAndQuery['url'],
+          data: data,
+          options: opts,
+          queryParameters: urlAndQuery['query'],
+          cancelToken: cancelToken,
+        );
+      } finally {
+        client.close();
+      }
+      final int total = int.tryParse(res.data!.headers[Headers.contentLengthHeader]?.first ?? '') ?? -1;
+      final file = File(savePath);
+      await file.parent.create(recursive: true);
+      final sink = file.openWrite();
+      int received = 0;
+      try {
+        await for (final part in mod69Throttle(res.data!.stream)) {
+          if (cancelToken?.isCancelled == true) throw cancelToken!.cancelError ?? Exception('cancelled');
+          sink.add(part);
+          received += part.length;
+          onReceiveProgress?.call(received, total);
+        }
+        await sink.close();
+      } catch (e) {
+        await sink.close();
+        if (deleteOnError && await file.exists()) await file.delete();
+        rethrow;
+      }
+      return res;
+    }
 
     final res = await client.download(
       urlAndQuery['url'],
@@ -368,7 +428,8 @@ class DioNetwork {
     Future<Response> future = completer.future;
     int received = 0;
 
-    final stream = response.data!.stream;
+    // 69 mod: speed limit
+    final stream = mod69Throttle(response.data!.stream);
     bool compressed = false;
     int total = 0;
     final contentEncoding = response.headers.value(

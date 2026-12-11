@@ -10,6 +10,7 @@ import 'package:get/get.dart' show Obx;
 import 'package:photo_view/photo_view.dart';
 import 'package:preload_page_view/preload_page_view.dart';
 
+import 'package:lolisnatcher/src/mod69/save_path_bar.dart';
 import 'package:lolisnatcher/src/boorus/booru_type.dart';
 import 'package:lolisnatcher/src/boorus/idol_sankaku_handler.dart';
 import 'package:lolisnatcher/src/boorus/sankaku_handler.dart';
@@ -210,7 +211,10 @@ class _GalleryViewPageState extends State<GalleryViewPage> with RouteAware {
       extendBodyBehindAppBar: true,
       extendBody: true,
       resizeToAvoidBottomInset: false,
-      appBar: settingsHandler.galleryBarPosition.isTop ? appBar : null,
+      // 69 mod: buttons at the bottom -> "Saving to" row alone at the top
+      appBar: settingsHandler.galleryBarPosition.isTop
+          ? appBar
+          : (Mod69ViewerFolderRow.visible ? const Mod69ViewerFolderBar() : null),
       bottomNavigationBar: settingsHandler.galleryBarPosition.isBottom ? appBar : null,
       backgroundColor: Colors.transparent,
       body: PhotoViewGestureDetectorScope(

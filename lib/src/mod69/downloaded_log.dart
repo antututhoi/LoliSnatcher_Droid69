@@ -68,10 +68,11 @@ class Mod69DoneHeader extends StatelessWidget {
               ),
             ),
           ),
-          TextButton.icon(
+          // 69 mod: empties this list only, the files stay in the folder
+          FilledButton.tonalIcon(
             onPressed: Mod69DownloadedLog.items.clear,
             icon: const Icon(Icons.clear_all),
-            label: const Text('Clear'),
+            label: const Text('Clear list'),
           ),
         ],
       ),

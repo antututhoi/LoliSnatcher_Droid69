@@ -399,8 +399,15 @@ class ServiceHandler {
   /// 69 mod: why the last storage folder test failed ("" when it worked)
   static String mod69LastSafError = '';
 
-  static Future<bool> testSAFPersistence(String path) async {
+  /// 69 mod: folder that already passed the full test in this app session (skips the slow network test)
+  static String mod69TestedFolder = '';
+
+  static Future<bool> testSAFPersistence(String path, {bool full = false}) async {
     log('test saf persistence');
+    if (!full && path.isNotEmpty && path == mod69TestedFolder) {
+      mod69LastSafError = '';
+      return true;
+    }
     String result = '';
     try {
       result = (await platform.invokeMethod('testSAF', {'uri': path}))?.toString() ?? '';
@@ -410,6 +417,7 @@ class ServiceHandler {
       result = e is PlatformException ? (e.message ?? e.code) : e.toString();
     }
     mod69LastSafError = result == 'ok' ? '' : result;
+    mod69TestedFolder = result == 'ok' ? path : '';
     return result == 'ok';
   }
 

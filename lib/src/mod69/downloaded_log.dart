@@ -63,7 +63,7 @@ class Mod69DoneHeader extends StatelessWidget {
           Expanded(
             child: Obx(
               () => Text(
-                'Downloaded (${Mod69DownloadedLog.items.length})',
+                '${Mod69DownloadedLog.items.length} files',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
@@ -95,6 +95,7 @@ class Mod69DoneItem extends StatelessWidget {
     final oldS = Mod69DownloadedLog.size(done.oldSize);
     final newS = Mod69DownloadedLog.size(done.newSize);
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.all(8),
@@ -109,9 +110,11 @@ class Mod69DoneItem extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: Column(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             spacing: 4,
             children: [
               Text(done.name, maxLines: 3, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium),
@@ -134,6 +137,7 @@ class Mod69DoneItem extends StatelessWidget {
                 ],
               ),
             ],
+          ),
           ),
         ),
         IconButton(

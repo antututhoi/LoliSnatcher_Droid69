@@ -64,6 +64,8 @@ class MainActivity: FlutterFragmentActivity() {
     private val mod69SafIo = Executors.newSingleThreadExecutor()
     // 69 mod: converting can take minutes (AV1), so it gets its own thread
     private val mod69ConvertIo = Executors.newSingleThreadExecutor()
+    // 69 mod: folder test runs on its own, so it never waits behind downloads
+    private val mod69TestIo = Executors.newSingleThreadExecutor()
     private val mod69SubDirs = Collections.synchronizedMap(mutableMapOf<String, DocumentFile>())
     // 69 mod: folder + name of every SAF file made, so a converted copy can replace it
     private val mod69SafParents = Collections.synchronizedMap(mutableMapOf<Uri, Pair<DocumentFile, String>>())
@@ -592,7 +594,7 @@ class MainActivity: FlutterFragmentActivity() {
                                 requestDirectoryAccess()
                             } else {
                                 // 69 mod: background test with retries; answers "ok" or the reason it failed
-                                mod69Io(result) { mod69TestFolder(uri) }
+                                mod69Io(result, mod69TestIo) { mod69TestFolder(uri) }
                             }
                         } else {
                             result.error("INVALID_ARGUMENT", "URI is null", null)

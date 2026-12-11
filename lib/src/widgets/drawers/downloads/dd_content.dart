@@ -25,6 +25,50 @@ class DDContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final snatchHandler = controller.snatchHandler;
 
+    // 69 mod: two tabs, "Downloading" (active, queued, failed) and "Downloaded" (finished files)
+    return DefaultTabController(
+      length: 2,
+      child: Column(
+        children: [
+          Obx(() {
+            final int activeLength = snatchHandler.current.value != null
+                ? snatchHandler.current.value!.booruItems.length - snatchHandler.queueProgress.value
+                : 0;
+            final int working = activeLength +
+                snatchHandler.queuedList.fold<int>(0, (sum, q) => sum + q.booruItems.length) +
+                snatchHandler.existsItems.length +
+                snatchHandler.failedItems.length +
+                snatchHandler.cancelledItems.length;
+            return TabBar(
+              tabs: [
+                Tab(text: 'Downloading ($working)'),
+                Tab(text: 'Downloaded (${Mod69DownloadedLog.items.length})'),
+              ],
+            );
+          }),
+          Expanded(
+            child: TabBarView(
+              children: [
+                _Mod69WorkingTab(controller: controller),
+                _Mod69DoneTab(controller: controller),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Mod69WorkingTab extends StatelessWidget {
+  const _Mod69WorkingTab({required this.controller});
+
+  final DownloadsDrawerController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final snatchHandler = controller.snatchHandler;
+
     return Obx(() {
       final int queuesLength = snatchHandler.queuedList.length;
       final int activeLength = snatchHandler.current.value != null
@@ -37,11 +81,7 @@ class DDContent extends StatelessWidget {
       final int cancelledLength = snatchHandler.cancelledItems.length;
       final int totalRetryableAmount = existsLength + failedLength + cancelledLength;
 
-      final int totalItems = totalActiveAmount + totalRetryableAmount;
-      // 69 mod: finished downloads list
-      final int doneLength = Mod69DownloadedLog.items.length;
-
-      if (totalItems == 0 && doneLength == 0) {
+      if (totalActiveAmount + totalRetryableAmount == 0) {
         return const DDEmptyState();
       }
 
@@ -53,9 +93,47 @@ class DDContent extends StatelessWidget {
         existsLength: existsLength,
         failedLength: failedLength,
         cancelledLength: cancelledLength,
-        doneLength: doneLength,
       );
     });
+  }
+}
+
+class _Mod69DoneTab extends StatelessWidget {
+  const _Mod69DoneTab({required this.controller});
+
+  final DownloadsDrawerController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const Mod69DoneHeader(),
+        Expanded(
+          child: Obx(() {
+            final items = Mod69DownloadedLog.items.toList();
+            if (items.isEmpty) {
+              return Center(
+                child: Text(
+                  'Nothing downloaded yet',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              );
+            }
+            // rows grow to fit their text, so they never overlap
+            return ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+              padding: const EdgeInsets.only(bottom: 16),
+              itemCount: items.length,
+              separatorBuilder: (_, _) => const Divider(height: 1),
+              itemBuilder: (context, index) => Mod69DoneItem(
+                done: items[index],
+                handler: controller.getHandler(items[index].booru),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
   }
 }
 
@@ -87,24 +165,14 @@ class DDCombinedList extends StatelessWidget {
     final totalRetryableAmount = existsLength + failedLength + cancelledLength;
     final totalItems = totalActiveAmount + totalRetryableAmount;
 
-    final listItems = totalItems + (doneLength == 0 ? 0 : doneLength + 1);
+    final listItems = totalItems;
 
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
       padding: const EdgeInsets.symmetric(vertical: 16),
       itemCount: listItems,
-      itemExtentBuilder: (int index, _) {
-        if (index < totalItems) return 200;
-        return index == totalItems ? 56 : 100;
-      },
+      itemExtent: 200,
       itemBuilder: (BuildContext context, int index) {
-        // 69 mod: finished downloads, after everything else
-        if (index >= totalItems) {
-          if (index == totalItems) return const Mod69DoneHeader();
-          final done = Mod69DownloadedLog.items[index - totalItems - 1];
-          return Mod69DoneItem(done: done, handler: controller.getHandler(done.booru));
-        }
-
         // Active items (currently downloading)
         if (activeLength != 0 && index < activeLength) {
           return _buildActiveItem(index);

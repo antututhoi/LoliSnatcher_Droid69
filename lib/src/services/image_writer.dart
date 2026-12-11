@@ -226,6 +226,8 @@ class ImageWriter {
         return e;
       }
     } catch (e, s) {
+      // 69 mod: next download press tests the folder again
+      if (e is! DioException || !CancelToken.isCancel(e)) ServiceHandler.mod69TestedFolder = '';
       Logger.Inst().log(
         e.toString(),
         'ImageWriter',

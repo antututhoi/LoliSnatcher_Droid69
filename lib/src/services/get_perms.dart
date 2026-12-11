@@ -84,7 +84,7 @@ Future<bool> showStorageNeedsUpdateDialog() async {
                   ? null
                   : () async {
                       setDialogState(() => testing = true);
-                      final ok = await ServiceHandler.testSAFPersistence(extPath);
+                      final ok = await ServiceHandler.testSAFPersistence(extPath, full: true);
                       if (!context.mounted) return;
                       if (ok) {
                         Navigator.of(context).pop(true);

@@ -99,8 +99,9 @@ class ThumbnailCardBuild extends StatelessWidget {
             // 69 mod: "HD" switch on marked items = download this one as the original file
             if (isSelected)
               Positioned(
-                left: 4,
-                bottom: 4,
+                // 69 mod: stacked right above the number (number box is 40 high)
+                left: 2,
+                bottom: kMinInteractiveDimension - 8 + 4,
                 child: Obx(() {
                   final bool hd = Mod69Hd.keys.contains(item.fileURL);
                   final scheme = Theme.of(context).colorScheme;

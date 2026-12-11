@@ -221,7 +221,7 @@ class MainActivity: FlutterFragmentActivity() {
      */
     private fun mod69SaveProcessed(
         tmpPath: String, fileName: String, fileExt: String, mediaType: String,
-        savePath: String, subDir: String?, options: Bundle?, original: Boolean,
+        savePath: String, subDir: String?, options: Bundle?, original: Boolean, waitUpload: Boolean = false,
     ): Any {
         val tmp = File(tmpPath)
         if (!tmp.isFile) throw IOException("downloaded file is missing")
@@ -248,16 +248,61 @@ class MainActivity: FlutterFragmentActivity() {
         try {
             val m = mime ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
                 ?: (if (mediaType == "video") "video/$ext" else "image/$ext")
-            val uri = mod69CreateSafDoc(savePath, subDir, m, "$name.$ext") ?: throw IOException("could not create the file in the folder")
+            val finalName = "$name.$ext"
+            // 69 mod: "wait for rclone upload": write under a temporary name, then rename it.
+            // RSAF holds the rename until the upload is done, so a finished rename = uploaded.
+            val partName = "$finalName.69part"
+            var uri = mod69CreateSafDoc(savePath, subDir, if (waitUpload) "application/octet-stream" else m, if (waitUpload) partName else finalName)
+                ?: throw IOException("could not create the file in the folder")
             contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out, 1 shl 20) } }
                 ?: throw IOException("could not write to the folder")
+            var upload = ""
+            if (waitUpload) {
+                val partUri = uri
+                val task = java.util.concurrent.FutureTask {
+                    DocumentsContract.renameDocument(contentResolver, partUri, finalName)
+                }
+                Thread(task, "mod69-upload-wait").start()
+                upload = try {
+                    val renamed = task.get(10, java.util.concurrent.TimeUnit.MINUTES)
+                    if (renamed != null) uri = renamed
+                    "ok"
+                } catch (e: java.util.concurrent.TimeoutException) {
+                    "timeout" // still waiting in the background; it gets its real name when the upload ends
+                } catch (e: Exception) {
+                    Log.w("Mod69", "upload wait failed", e)
+                    "failed"
+                }
+            }
+            mod69Listings["$savePath|${subDir ?: ""}"]?.let { (t, set) ->
+                mod69Listings["$savePath|${subDir ?: ""}"] = Pair(t, set + finalName)
+            }
             val dims = mod69Dims(file)
-            return mapOf("path" to uri.toString(), "name" to "$name.$ext", "old" to oldSize, "new" to file.length(),
-                "changed" to (r != null && r.changed), "w" to (dims?.get(0) ?: 0), "h" to (dims?.get(1) ?: 0))
+            return mapOf("path" to uri.toString(), "name" to finalName, "old" to oldSize, "new" to file.length(),
+                "changed" to (r != null && r.changed), "w" to (dims?.get(0) ?: 0), "h" to (dims?.get(1) ?: 0),
+                "upload" to upload)
         } finally {
             if (file.absolutePath != tmp.absolutePath) file.delete()
             tmp.delete()
         }
+    }
+
+    // 69 mod: file names per folder, listed once and kept a short while (rclone listing is slow)
+    private val mod69Listings = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, Set<String>>>()
+
+    /** 69 mod: is any of [names] in the save folder (and its tab sub folder)? */
+    private fun mod69ExistsInFolder(savePath: String, subDir: String?, names: List<String>): Boolean {
+        val key = "$savePath|${subDir ?: ""}"
+        val now = System.currentTimeMillis()
+        val cached = mod69Listings[key]
+        val listing = if (cached != null && now - cached.first < 120_000) cached.second else {
+            val root = DocumentFile.fromTreeUri(applicationContext, Uri.parse(savePath)) ?: return true
+            val dir = if (!subDir.isNullOrBlank()) root.findFile(subDir)?.takeIf { it.isDirectory } else root
+            val set = dir?.listFiles()?.mapNotNull { it.name }?.toHashSet() ?: hashSetOf()
+            mod69Listings[key] = Pair(now, set)
+            set
+        }
+        return names.any { it in listing }
     }
 
     /** 69 mod: makes a file in the save folder (and its tab sub folder). */
@@ -500,6 +545,18 @@ class MainActivity: FlutterFragmentActivity() {
                         requestDirectoryAccess(call.argument<Boolean>("system") == true)
                     }
                     "mod69Roots" -> mod69Io(result, mod69TestIo) { mod69Roots() }
+                    "mod69ExistsInFolder" -> {
+                        val savePath = call.argument<String>("savePath") ?: ""
+                        val subDir = call.argument<String?>("subDir")
+                        val names = call.argument<List<String>>("names") ?: emptyList()
+                        mod69Io(result, mod69TestIo) { mod69ExistsInFolder(savePath, subDir, names) }
+                    }
+                    "mod69CloseAll" -> {
+                        // 69 mod: close every file still open for writing
+                        val left = synchronized(activeFiles) { activeFiles.values.toList().also { activeFiles.clear() } }
+                        left.forEach { runCatching { it?.close() } }
+                        result.success(left.size)
+                    }
                     "mod69ListDirs" -> {
                         val uri = call.argument<String>("uri") ?: ""
                         mod69Io(result, mod69TestIo) { mod69ListDirs(uri) }
@@ -708,8 +765,9 @@ class MainActivity: FlutterFragmentActivity() {
                         val subDir = call.argument<String?>("subDir")
                         val options = Mod69Helper.optionsBundle(call.argument<Map<String, Any?>>("options"))
                         val original = call.argument<Boolean>("original") ?: false
+                        val waitUpload = call.argument<Boolean>("waitUpload") ?: false
                         if (tmpPath != null && fileName != null && fileExt != null && savePath != null) {
-                            mod69Io(result, mod69ConvertIo) { mod69SaveProcessed(tmpPath, fileName, fileExt, mediaType, savePath, subDir, options, original) }
+                            mod69Io(result, mod69ConvertIo) { mod69SaveProcessed(tmpPath, fileName, fileExt, mediaType, savePath, subDir, options, original, waitUpload) }
                         } else {
                             result.error("INVALID_ARGUMENT", "One or more arguments are null", null)
                         }

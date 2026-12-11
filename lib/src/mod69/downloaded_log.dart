@@ -17,6 +17,7 @@ class Mod69Done {
     this.newSize,
     this.width,
     this.height,
+    this.upload = '',
   });
 
   final BooruItem item;
@@ -27,6 +28,8 @@ class Mod69Done {
   // 69 mod: resolution of the saved file
   final int? width;
   final int? height;
+  // 69 mod: rclone upload check: '' = not checked, 'ok', 'timeout', 'failed'
+  final String upload;
 
   String get format => name.contains('.') ? name.substring(name.lastIndexOf('.') + 1).toUpperCase() : '';
 }
@@ -37,7 +40,7 @@ class Mod69DownloadedLog {
   static final RxList<Mod69Done> items = RxList<Mod69Done>([]);
 
   /// Set by the native side right after 69-Media Helper converted the last file.
-  static ({String name, int oldSize, int newSize, int width, int height})? lastProcessed;
+  static ({String name, int oldSize, int newSize, int width, int height, String upload})? lastProcessed;
 
   static void add(BooruItem item, Booru booru, String fileName) {
     final p = lastProcessed;
@@ -53,6 +56,7 @@ class Mod69DownloadedLog {
         // saved file size if known, else what the site says
         width: (p?.width ?? 0) > 0 ? p!.width : item.fileWidth?.toInt(),
         height: (p?.height ?? 0) > 0 ? p!.height : item.fileHeight?.toInt(),
+        upload: p?.upload ?? '',
       ),
     );
     if (items.length > 300) items.removeRange(300, items.length);
@@ -140,6 +144,18 @@ class Mod69DoneItem extends StatelessWidget {
                   if (done.format.isNotEmpty)
                     Chip(
                       label: Text(done.format),
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                    ),
+                  if (done.upload.isNotEmpty)
+                    Chip(
+                      label: Text(
+                        done.upload == 'ok'
+                            ? '✓ uploaded'
+                            : done.upload == 'timeout'
+                            ? '⚠ upload not confirmed'
+                            : '✗ upload failed',
+                      ),
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
                     ),

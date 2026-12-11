@@ -121,6 +121,30 @@ class ServiceHandler {
     }
   }
 
+  /// 69 mod: is any of [names] in the folder (and its sub folder)?
+  static Future<bool> mod69ExistsInFolder(String savePath, String? subDir, List<String> names) async {
+    try {
+      return await platform.invokeMethod<bool>('mod69ExistsInFolder', {
+            'savePath': savePath,
+            'subDir': subDir,
+            'names': names,
+          }) ??
+          true;
+    } catch (e) {
+      log(e);
+      return true; // can't tell -> keep the old "downloaded" mark
+    }
+  }
+
+  /// 69 mod: closes every file still open for writing (safety net when the queue ends)
+  static Future<void> mod69CloseAll() async {
+    try {
+      await platform.invokeMethod('mod69CloseAll');
+    } catch (e) {
+      log(e);
+    }
+  }
+
   /// 69 mod: main folders the app has a saved permission for: [{name, uri}]
   static Future<List<({String name, String uri})>> mod69Roots() async {
     try {
@@ -291,6 +315,7 @@ class ServiceHandler {
           newSize: (r['new'] as num?)?.toInt() ?? 0,
           width: (r['w'] as num?)?.toInt() ?? 0,
           height: (r['h'] as num?)?.toInt() ?? 0,
+          upload: '',
         );
         return r['path']?.toString() ?? target;
       }
@@ -480,8 +505,10 @@ class ServiceHandler {
     String? subDir,
     Map<String, dynamic>? options,
     bool original = false,
+    bool waitUpload = false,
   }) async {
     final r = await platform.invokeMethod<dynamic>('mod69SaveProcessed', {
+      'waitUpload': waitUpload,
       'tmpPath': tmpPath,
       'fileName': fileName,
       'fileExt': fileExt,
@@ -500,6 +527,7 @@ class ServiceHandler {
         newSize: changed ? (r['new'] as num?)?.toInt() ?? 0 : 0,
         width: (r['w'] as num?)?.toInt() ?? 0,
         height: (r['h'] as num?)?.toInt() ?? 0,
+        upload: r['upload']?.toString() ?? '',
       );
       return r['path']?.toString();
     }

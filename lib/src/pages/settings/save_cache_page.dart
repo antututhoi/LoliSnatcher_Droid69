@@ -36,6 +36,7 @@ class _SaveCachePageState extends State<SaveCachePage> {
   bool mod69ToWebp = true, mod69GifToVideo = true, mod69VideoAv1 = true;
   int mod69VideoHeight = 480;
   int mod69WebpQuality = 85, mod69SpeedLimit = 0;
+  bool mod69WaitUpload = false;
   String mod69Picker = 'materialfiles';
 
   late VideoCacheMode videoCacheMode;
@@ -84,6 +85,7 @@ class _SaveCachePageState extends State<SaveCachePage> {
     mod69VideoHeight = settingsHandler.mod69VideoHeight;
     mod69WebpQuality = settingsHandler.mod69WebpQuality;
     mod69SpeedLimit = settingsHandler.mod69SpeedLimit;
+    mod69WaitUpload = settingsHandler.mod69WaitUpload;
     if (Platform.isAndroid) {
       ServiceHandler.mod69PickerGet().then((v) {
         if (mounted && v != null) setState(() => mod69Picker = v);
@@ -162,6 +164,7 @@ class _SaveCachePageState extends State<SaveCachePage> {
     settingsHandler.mod69VideoHeight = mod69VideoHeight;
     settingsHandler.mod69WebpQuality = mod69WebpQuality;
     settingsHandler.mod69SpeedLimit = mod69SpeedLimit;
+    settingsHandler.mod69WaitUpload = mod69WaitUpload;
     settingsHandler.mediaCache = mediaCache;
     settingsHandler.thumbnailCache = thumbnailCache;
     settingsHandler.videoCacheMode = videoCacheMode;
@@ -404,6 +407,13 @@ class _SaveCachePageState extends State<SaveCachePage> {
                     itemTitleBuilder: (int? v) => '${v}p',
                   ),
               ],
+              if (Platform.isAndroid)
+                SettingsToggle(
+                  value: mod69WaitUpload,
+                  onChanged: (bool v) => setState(() => mod69WaitUpload = v),
+                  title: '69- Wait for rclone upload',
+                  subtitle: const Text('Each file is marked done only after RSAF finished uploading it (slower, but sure)'),
+                ),
               SettingsDropdown<int>(
                 value: const [0, 256, 512, 1024, 2048, 5120].contains(mod69SpeedLimit) ? mod69SpeedLimit : 0,
                 items: const [0, 256, 512, 1024, 2048, 5120],

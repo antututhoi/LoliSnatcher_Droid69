@@ -13,6 +13,7 @@ import 'package:lolisnatcher/src/handlers/booru_handler.dart';
 import 'package:lolisnatcher/src/handlers/booru_handler_factory.dart';
 import 'package:lolisnatcher/src/handlers/navigation_handler.dart';
 import 'package:lolisnatcher/src/handlers/search_handler.dart';
+import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/services/image_writer.dart';
 import 'package:lolisnatcher/src/utils/tools.dart';
@@ -370,6 +371,8 @@ class SnatchHandler {
                 snatch(queuedList.removeAt(0));
               } else {
                 active.value = false;
+                // 69 mod: safety net, nothing may stay open (rclone / RSAF only uploads closed files)
+                unawaited(ServiceHandler.mod69CloseAll());
               }
             }
           },

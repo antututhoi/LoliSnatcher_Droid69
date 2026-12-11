@@ -14,6 +14,7 @@ import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/mod69/downloaded_log.dart';
 import 'package:lolisnatcher/src/mod69/naming.dart';
+import 'package:lolisnatcher/src/mod69/saved_folders.dart';
 import 'package:lolisnatcher/src/services/saf_file_cache.dart';
 import 'package:lolisnatcher/src/utils/dio_network.dart';
 import 'package:lolisnatcher/src/utils/logger.dart';
@@ -43,8 +44,17 @@ class ImageWriter {
     final String fileName = getFilename(item, booru);
     await setPaths();
     final bool useSaf = Platform.isAndroid && settingsHandler.extPathOverride.isNotEmpty;
+    // 69 mod: no tab folder (e.g. from the snatching history) -> the folder this file went into before
+    String safBase = this.path;
+    if (useSaf && folder.isEmpty) {
+      final before = await Mod69SavedFolders.get(item);
+      if (before != null) {
+        safBase = before.path;
+        folder = before.folder;
+      }
+    }
     // 69 mod: sub folder (tab name). For normal folders it becomes part of the path.
-    final String path = (!useSaf && folder.isNotEmpty) ? '${this.path}$folder/' : this.path;
+    final String path = useSaf ? safBase : (folder.isNotEmpty ? '${this.path}$folder/' : this.path);
     if (!useSaf && folder.isNotEmpty) {
       try {
         await Directory(path).create(recursive: true);
@@ -54,7 +64,22 @@ class ImageWriter {
     // Don't do anything if file already exists
     final File image = File(path + fileName);
     // print(path! + fileName);
-    final bool fileExists = await image.exists();
+    bool fileExists = await image.exists();
+    // 69 mod: storage folder (rclone): "downloaded before" only counts if the file is really there
+    // (so missing files download again, e.g. from the snatching history)
+    if (useSaf && !ignoreExists && item.isSnatched.value == true) {
+      final String base = fileName.contains('.') ? fileName.substring(0, fileName.lastIndexOf('.')) : fileName;
+      final bool there = await ServiceHandler.mod69ExistsInFolder(
+        '$path/',
+        folder.isEmpty ? null : folder,
+        [fileName, '$base.webp', '$base.mp4', '$base.jpg', '$base.png', '$base.gif'],
+      );
+      if (!there) {
+        item.isSnatched.value = false;
+      } else {
+        fileExists = true;
+      }
+    }
     // if (fileExists) return null;
     if (!ignoreExists && (fileExists || item.isSnatched.value == true)) {
       item.isSnatched.value = true;
@@ -87,7 +112,9 @@ class ImageWriter {
         onCancelTokenCreate(cancelToken);
       }
 
-      if (Platform.isAndroid && settingsHandler.extPathOverride.isNotEmpty && mod69Convert) {
+      // 69 mod: storage folder: always through the app's cache, then one finished write
+      // (no long-open files: rclone / RSAF only uploads closed files)
+      if (useSaf) {
         // 69 mod: download into the app's cache, convert there, then write only the finished file
         // to the storage folder (rclone: one upload, not two)
         final String tmpDir = '${await ServiceHandler.getCacheDir()}mod69_dl/';
@@ -113,8 +140,11 @@ class ImageWriter {
             savePath: '$path/',
             subDir: folder.isEmpty ? null : folder,
             options: settingsHandler.mod69HelperOptions,
+            original: !mod69Convert,
+            waitUpload: settingsHandler.mod69WaitUpload,
           );
           if (saved == null) throw Exception('Could not save the file to the storage folder');
+          await Mod69SavedFolders.remember(item, safBase, folder);
         } finally {
           try {
             final f = File(tmpPath);

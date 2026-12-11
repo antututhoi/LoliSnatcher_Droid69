@@ -458,11 +458,21 @@ class DioNetwork {
 
     Future<void>? asyncWrite;
     bool closed = false;
-    Future<void> closeAndDelete() async {
+    // 69 mod: [waitWrite] = false when called from inside the failed write itself (no waiting on itself)
+    Future<void> closeAndDelete({bool waitWrite = true}) async {
       if (!closed) {
         closed = true;
-        await asyncWrite;
-        if (deleteOnError && await ServiceHandler.existsFileStreamFromSAFDirectory(fileUri!)) {
+        if (waitWrite) {
+          try {
+            await asyncWrite;
+          } catch (_) {}
+        }
+        if (fileUri == null) return;
+        // 69 mod: always close the file first (rclone / RSAF only uploads closed files)
+        try {
+          await ServiceHandler.closeStreamToFileFromSAFDirectory(fileUri);
+        } catch (_) {}
+        if (deleteOnError && await ServiceHandler.existsFileStreamFromSAFDirectory(fileUri)) {
           await ServiceHandler.deleteStreamToFileFromSAFDirectory(fileUri);
         }
       }
@@ -504,6 +514,8 @@ class DioNetwork {
             .catchError((dynamic e, StackTrace s) async {
               try {
                 await subscription.cancel();
+                // 69 mod: never leave the file open (rclone / RSAF only uploads closed files)
+                await closeAndDelete(waitWrite: false);
               } finally {
                 completer.completeError(
                   DioMixin.assureDioException(e, response.requestOptions),

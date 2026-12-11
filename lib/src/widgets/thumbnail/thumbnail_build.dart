@@ -381,6 +381,12 @@ class _ThumbnailBottomRightIcons extends StatelessWidget {
         color: Colors.white,
         size: 14,
       );
+      // 69 mod: downloaded = green and 1.5x bigger, so it stands out from the other icons
+      const mod69SnatchedIcon = Icon(
+        Icons.save_alt,
+        color: Color(0xFF4CE07A),
+        size: 21,
+      );
 
       return AnimatedSize(
         duration: const Duration(milliseconds: 200),
@@ -434,7 +440,7 @@ class _ThumbnailBottomRightIcons extends StatelessWidget {
               if (isCurrentlyBeingSnatched || isInQueueToBeSnatched)
                 const PulseWidget(child: snatchedIcon)
               else if (isSnatched)
-                snatchedIcon,
+                mod69SnatchedIcon,
               //
               if (isAi)
                 const FaIcon(

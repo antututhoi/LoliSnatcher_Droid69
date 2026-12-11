@@ -187,6 +187,7 @@ class SettingsHandler {
   int mod69VideoHeight = 480;
   int mod69WebpQuality = 85; // 10..100
   int mod69SpeedLimit = 0; // KB/s per download, 0 = no limit
+  bool mod69WaitUpload = false; // wait until rclone / RSAF finished uploading each file
   bool autoPlayEnabled = true;
   bool loadingGif = false;
   bool thumbnailCache = true;
@@ -610,6 +611,10 @@ class SettingsHandler {
       'step': 1,
       'upperLimit': 100,
       'lowerLimit': 10,
+    },
+    'mod69WaitUpload': {
+      'type': 'bool',
+      'default': false,
     },
     'mod69SpeedLimit': {
       'type': 'int',
@@ -1235,6 +1240,8 @@ class SettingsHandler {
         return mod69WebpQuality;
       case 'mod69SpeedLimit':
         return mod69SpeedLimit;
+      case 'mod69WaitUpload':
+        return mod69WaitUpload;
       case 'zoomButtonPosition':
         return zoomButtonPosition;
       case 'changePageButtonsPosition':
@@ -1520,6 +1527,9 @@ class SettingsHandler {
         break;
       case 'mod69SpeedLimit':
         mod69SpeedLimit = validatedValue;
+        break;
+      case 'mod69WaitUpload':
+        mod69WaitUpload = validatedValue;
         break;
       case 'zoomButtonPosition':
         zoomButtonPosition = validatedValue;

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:permission_handler/permission_handler.dart';
 
+import 'package:lolisnatcher/src/mod69/folder_tools.dart';
 import 'package:lolisnatcher/src/handlers/navigation_handler.dart';
 import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
@@ -103,7 +104,8 @@ Future<bool> showStorageNeedsUpdateDialog() async {
               onPressed: () async {
                 SettingsHandler.instance.extPathOverride = '';
                 if (Platform.isAndroid) {
-                  final String newPath = await ServiceHandler.setExtDir();
+                  // 69 mod: works with any picker, parent folder asked for when needed
+                  final String newPath = await mod69PickFolder(context);
                   SettingsHandler.instance.extPathOverride = newPath;
                   await SettingsHandler.instance.saveSettings(restate: false);
                   Navigator.of(context).pop(true);

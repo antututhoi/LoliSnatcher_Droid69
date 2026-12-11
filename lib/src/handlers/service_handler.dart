@@ -107,6 +107,52 @@ class ServiceHandler {
     return result;
   }
 
+  /// 69 mod: pick a folder; [system] = always the phone's picker. Returns (path, error code).
+  static Future<({String path, String error})> mod69PickFolder({bool system = false}) async {
+    try {
+      final r = await platform.invokeMethod('setExtPath', {'system': system});
+      return (path: r?.toString() ?? '', error: '');
+    } on PlatformException catch (e) {
+      log(e);
+      return (path: '', error: e.code);
+    } catch (e) {
+      log(e);
+      return (path: '', error: 'ERROR');
+    }
+  }
+
+  /// 69 mod: main folders the app has a saved permission for: [{name, uri}]
+  static Future<List<({String name, String uri})>> mod69Roots() async {
+    try {
+      final r = await platform.invokeMethod<List<dynamic>>('mod69Roots');
+      return (r ?? []).map((e) => (name: (e as Map)['name'].toString(), uri: e['uri'].toString())).toList();
+    } catch (e) {
+      log(e);
+      return [];
+    }
+  }
+
+  /// 69 mod: sub folders of a folder: [{name, uri}] (null = can't read it)
+  static Future<List<({String name, String uri})>?> mod69ListDirs(String uri) async {
+    try {
+      final r = await platform.invokeMethod<List<dynamic>>('mod69ListDirs', {'uri': uri});
+      return (r ?? []).map((e) => (name: (e as Map)['name'].toString(), uri: e['uri'].toString())).toList();
+    } catch (e) {
+      log(e);
+      return null;
+    }
+  }
+
+  /// 69 mod: make a new folder inside [uri]; returns its uri
+  static Future<String?> mod69MakeDir(String uri, String name) async {
+    try {
+      return await platform.invokeMethod<String>('mod69MakeDir', {'uri': uri, 'name': name});
+    } catch (e) {
+      log(e);
+      return null;
+    }
+  }
+
   static Future<String> getImageSAFUri() async {
     String result = '';
     try {
@@ -243,6 +289,8 @@ class ServiceHandler {
           name: r['name']?.toString() ?? '',
           oldSize: (r['old'] as num?)?.toInt() ?? 0,
           newSize: (r['new'] as num?)?.toInt() ?? 0,
+          width: (r['w'] as num?)?.toInt() ?? 0,
+          height: (r['h'] as num?)?.toInt() ?? 0,
         );
         return r['path']?.toString() ?? target;
       }
@@ -444,13 +492,15 @@ class ServiceHandler {
       'original': original,
     });
     if (r is Map) {
-      if (r['changed'] == true) {
-        Mod69DownloadedLog.lastProcessed = (
-          name: r['name']?.toString() ?? '',
-          oldSize: (r['old'] as num?)?.toInt() ?? 0,
-          newSize: (r['new'] as num?)?.toInt() ?? 0,
-        );
-      }
+      // 69 mod: sizes only when converted, resolution always
+      final bool changed = r['changed'] == true;
+      Mod69DownloadedLog.lastProcessed = (
+        name: r['name']?.toString() ?? '',
+        oldSize: changed ? (r['old'] as num?)?.toInt() ?? 0 : 0,
+        newSize: changed ? (r['new'] as num?)?.toInt() ?? 0 : 0,
+        width: (r['w'] as num?)?.toInt() ?? 0,
+        height: (r['h'] as num?)?.toInt() ?? 0,
+      );
       return r['path']?.toString();
     }
     return null;

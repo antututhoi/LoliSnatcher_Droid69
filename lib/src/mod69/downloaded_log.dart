@@ -15,6 +15,8 @@ class Mod69Done {
     required this.name,
     this.oldSize,
     this.newSize,
+    this.width,
+    this.height,
   });
 
   final BooruItem item;
@@ -22,6 +24,9 @@ class Mod69Done {
   final String name;
   final int? oldSize;
   final int? newSize;
+  // 69 mod: resolution of the saved file
+  final int? width;
+  final int? height;
 
   String get format => name.contains('.') ? name.substring(name.lastIndexOf('.') + 1).toUpperCase() : '';
 }
@@ -32,14 +37,23 @@ class Mod69DownloadedLog {
   static final RxList<Mod69Done> items = RxList<Mod69Done>([]);
 
   /// Set by the native side right after 69-Media Helper converted the last file.
-  static ({String name, int oldSize, int newSize})? lastProcessed;
+  static ({String name, int oldSize, int newSize, int width, int height})? lastProcessed;
 
   static void add(BooruItem item, Booru booru, String fileName) {
     final p = lastProcessed;
     lastProcessed = null;
     items.insert(
       0,
-      Mod69Done(item: item, booru: booru, name: p?.name ?? fileName, oldSize: p?.oldSize, newSize: p?.newSize),
+      Mod69Done(
+        item: item,
+        booru: booru,
+        name: (p?.name.isNotEmpty ?? false) ? p!.name : fileName,
+        oldSize: p?.oldSize,
+        newSize: p?.newSize,
+        // saved file size if known, else what the site says
+        width: (p?.width ?? 0) > 0 ? p!.width : item.fileWidth?.toInt(),
+        height: (p?.height ?? 0) > 0 ? p!.height : item.fileHeight?.toInt(),
+      ),
     );
     if (items.length > 300) items.removeRange(300, items.length);
   }
@@ -126,6 +140,12 @@ class Mod69DoneItem extends StatelessWidget {
                   if (done.format.isNotEmpty)
                     Chip(
                       label: Text(done.format),
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                    ),
+                  if ((done.width ?? 0) > 0 && (done.height ?? 0) > 0)
+                    Chip(
+                      label: Text('${done.width}×${done.height}'),
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
                     ),

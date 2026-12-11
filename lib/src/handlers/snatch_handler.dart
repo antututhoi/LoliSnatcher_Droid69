@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
@@ -389,9 +390,46 @@ class SnatchHandler {
   }
 
   /// 69 mod: folder name from the tab's search (or the given tags), empty = no sub folder
+  /// 69 mod: renamed tag folders (search tags -> folder name)
+  static Map<String, String> mod69FolderNames() {
+    try {
+      final m = jsonDecode(SettingsHandler.instance.mod69FolderNames);
+      if (m is Map) return m.map((k, v) => MapEntry(k.toString(), v.toString()));
+    } catch (_) {}
+    return {};
+  }
+
+  static String mod69TagsKey(String? tags) =>
+      (tags ?? SearchHandler.instance.currentTabOrNull?.tags ?? '').trim().replaceAll(RegExp(r'\s+'), ' ');
+
+  /// 69 mod: rename the folder for these search tags (empty = back to the tags). Only new downloads use it.
+  static Future<void> mod69RenameFolder(String? tags, String name) async {
+    final key = mod69TagsKey(tags);
+    if (key.isEmpty) return;
+    final m = mod69FolderNames();
+    final clean = Tools.sanitize(name.trim()).trim();
+    if (clean.isEmpty || clean == mod69CleanName(key)) {
+      m.remove(key);
+    } else {
+      m[key] = clean;
+    }
+    SettingsHandler.instance.mod69FolderNames = jsonEncode(m);
+    await SettingsHandler.instance.saveSettings(restate: false);
+  }
+
+  static String mod69CleanName(String raw) {
+    String t = raw.replaceAll(':', '_').replaceAll(RegExp(r'\s+'), ' ');
+    t = Tools.sanitize(t).trim();
+    if (t.length > 80) t = t.substring(0, 80).trim();
+    return t;
+  }
+
   static String mod69FolderFor(String? tags) {
     if (!SettingsHandler.instance.mod69TabFolders) return '';
-    String t = (tags ?? SearchHandler.instance.currentTabOrNull?.tags ?? '').trim();
+    final key = mod69TagsKey(tags);
+    final renamed = mod69FolderNames()[key];
+    if (renamed != null && renamed.isNotEmpty) return renamed;
+    String t = key;
     t = t.replaceAll(':', '_').replaceAll(RegExp(r'\s+'), ' ');
     t = Tools.sanitize(t).trim();
     if (t.length > 80) t = t.substring(0, 80).trim();

@@ -101,6 +101,8 @@ class MainActivity: FlutterFragmentActivity() {
         val base = name.substringBeforeLast('.')
         val newName = base + r.suffix + "." + r.extension
         var result = target
+        // 69 mod: resolution of the finished file
+        val dims: IntArray? = mod69Dims(r.file)
         try {
             if (isSaf) {
                 val uri = Uri.parse(target)
@@ -126,8 +128,93 @@ class MainActivity: FlutterFragmentActivity() {
             if (r.file.absolutePath != tmp.absolutePath) r.file.delete()
         }
         // 69 mod: info goes to the "Downloaded" list in the downloads panel (no short popup)
-        return mapOf("path" to result, "name" to newName, "old" to r.originalSize, "new" to r.finalSize)
+        return mapOf("path" to result, "name" to newName, "old" to r.originalSize, "new" to r.finalSize,
+            "w" to (dims?.get(0) ?: 0), "h" to (dims?.get(1) ?: 0))
     }
+    private fun mod69IsTree(uri: Uri): Boolean = uri.pathSegments.firstOrNull() == "tree"
+
+    /** 69 mod: document id the uri points at (".../document/<id>" or the tree root). */
+    private fun mod69DocId(uri: Uri): String =
+        if (uri.pathSegments.size >= 4 && uri.pathSegments[2] == "document") DocumentsContract.getDocumentId(uri)
+        else DocumentsContract.getTreeDocumentId(uri)
+
+    /** 69 mod: the same folder, reached through a main folder the app already has a lasting permission for. */
+    private fun mod69Covered(uri: Uri): Uri? {
+        val docId = runCatching { mod69DocId(uri) }.getOrNull() ?: return null
+        for (p in contentResolver.persistedUriPermissions) {
+            if (!p.isWritePermission || !mod69IsTree(p.uri) || p.uri.authority != uri.authority) continue
+            val rootId = runCatching { DocumentsContract.getTreeDocumentId(p.uri) }.getOrNull() ?: continue
+            val inside = docId == rootId || (docId.startsWith(rootId) &&
+                (rootId.endsWith(":") || rootId.endsWith("/") || docId.getOrNull(rootId.length) == '/'))
+            if (!inside) continue
+            return if (docId == rootId) p.uri else DocumentsContract.buildDocumentUriUsingTree(p.uri, docId)
+        }
+        return null
+    }
+
+    /** 69 mod: main folders with a lasting permission, for the built-in folder browser. */
+    private fun mod69Roots(): List<Map<String, String>> =
+        contentResolver.persistedUriPermissions
+            .filter { it.isWritePermission && mod69IsTree(it.uri) }
+            .map { mapOf("name" to (runCatching { DocumentsContract.getTreeDocumentId(it.uri) }.getOrNull() ?: it.uri.toString()), "uri" to it.uri.toString()) }
+
+    /** 69 mod: sub folders of a folder (works for ".../tree/<root>/document/<folder>" links too). */
+    private fun mod69ListDirs(uriString: String): List<Map<String, String>> {
+        val uri = Uri.parse(uriString)
+        val treeRoot = DocumentsContract.buildTreeDocumentUri(uri.authority, DocumentsContract.getTreeDocumentId(uri))
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(treeRoot, mod69DocId(uri))
+        val out = ArrayList<Map<String, String>>()
+        contentResolver.query(
+            children,
+            arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE),
+            null, null, null,
+        )?.use { c ->
+            while (c.moveToNext()) {
+                if (c.getString(2) != DocumentsContract.Document.MIME_TYPE_DIR) continue
+                val name = c.getString(1) ?: continue
+                if (name.startsWith(".")) continue
+                out.add(mapOf("name" to name, "uri" to DocumentsContract.buildDocumentUriUsingTree(treeRoot, c.getString(0)).toString()))
+            }
+        } ?: throw IOException("can't read this folder")
+        return out.sortedBy { it["name"]!!.lowercase() }
+    }
+
+    /** 69 mod: new folder inside a folder; returns its link. */
+    private fun mod69MakeDir(uriString: String, name: String): String {
+        val uri = Uri.parse(uriString)
+        val treeRoot = DocumentsContract.buildTreeDocumentUri(uri.authority, DocumentsContract.getTreeDocumentId(uri))
+        val parent = DocumentsContract.buildDocumentUriUsingTree(treeRoot, mod69DocId(uri))
+        val made = DocumentsContract.createDocument(contentResolver, parent, DocumentsContract.Document.MIME_TYPE_DIR, name)
+            ?: throw IOException("could not make the folder")
+        return DocumentsContract.buildDocumentUriUsingTree(treeRoot, DocumentsContract.getDocumentId(made)).toString()
+    }
+
+    /** 69 mod: width × height of a saved picture or video (null if unknown). */
+    private fun mod69Dims(f: File?): IntArray? {
+        if (f == null || !f.isFile) return null
+        try {
+            val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(f.absolutePath, o)
+            if (o.outWidth > 0 && o.outHeight > 0) return intArrayOf(o.outWidth, o.outHeight)
+        } catch (_: Exception) {
+        }
+        val mmr = MediaMetadataRetriever()
+        try {
+            mmr.setDataSource(f.absolutePath)
+            val w = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: return null
+            val h = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: return null
+            val rot = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+            return if (rot == 90 || rot == 270) intArrayOf(h, w) else intArrayOf(w, h)
+        } catch (_: Exception) {
+            return null
+        } finally {
+            try {
+                mmr.release()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     /**
      * 69 mod: a download that was saved to the app's cache first goes through 69-Media Helper there,
      * then only the finished file is written to the storage folder (rclone / SAF: one upload instead of two).
@@ -164,8 +251,9 @@ class MainActivity: FlutterFragmentActivity() {
             val uri = mod69CreateSafDoc(savePath, subDir, m, "$name.$ext") ?: throw IOException("could not create the file in the folder")
             contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out, 1 shl 20) } }
                 ?: throw IOException("could not write to the folder")
+            val dims = mod69Dims(file)
             return mapOf("path" to uri.toString(), "name" to "$name.$ext", "old" to oldSize, "new" to file.length(),
-                "changed" to (r != null && r.changed))
+                "changed" to (r != null && r.changed), "w" to (dims?.get(0) ?: 0), "h" to (dims?.get(1) ?: 0))
         } finally {
             if (file.absolutePath != tmp.absolutePath) file.delete()
             tmp.delete()
@@ -408,7 +496,18 @@ class MainActivity: FlutterFragmentActivity() {
                     "getIP" -> result.success(getIpv4HostAddress())
                     "setExtPath" -> {
                         methodResult = result
-                        requestDirectoryAccess()
+                        // 69 mod: system = always the phone's picker (to give a parent folder)
+                        requestDirectoryAccess(call.argument<Boolean>("system") == true)
+                    }
+                    "mod69Roots" -> mod69Io(result, mod69TestIo) { mod69Roots() }
+                    "mod69ListDirs" -> {
+                        val uri = call.argument<String>("uri") ?: ""
+                        mod69Io(result, mod69TestIo) { mod69ListDirs(uri) }
+                    }
+                    "mod69MakeDir" -> {
+                        val uri = call.argument<String>("uri") ?: ""
+                        val name = call.argument<String>("name") ?: ""
+                        mod69Io(result, mod69TestIo) { mod69MakeDir(uri, name) }
                     }
                     "getTempDirAccess" -> {
                         methodResult = result
@@ -674,7 +773,7 @@ class MainActivity: FlutterFragmentActivity() {
         })
     }
 
-    private fun requestDirectoryAccess() {
+    private fun requestDirectoryAccess(system: Boolean = false) {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
             putExtra("pickerMode", "directory")
             flags = Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
@@ -683,7 +782,7 @@ class MainActivity: FlutterFragmentActivity() {
         }
         // 69 mod: the chosen picker (69-Material Files / MiXplorer / phone)
         try {
-            startActivityForResult(Mod69Picker.apply(this, intent), 1)
+            startActivityForResult(if (system) Mod69Picker.systemIntent(this, intent) else Mod69Picker.apply(this, intent), 1)
         } catch (e: Exception) {
             startActivityForResult(intent, 1)
         }
@@ -745,12 +844,21 @@ class MainActivity: FlutterFragmentActivity() {
 
             if (uri != null) {
                 SAFUri = uri.toString()
+                // 69 mod: a folder inside one the app already has (e.g. the rclone parent) uses that permission,
+                // like YTDLnis. Pickers such as 69-Material Files / MiXplorer can't give their own lasting one.
+                val covered = if (mod69IsTree(uri)) mod69Covered(uri) else null
+                var took = false
                 try {
                     contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                    methodResult?.success(uri.toString())
-                } catch (e: SecurityException) {
-                    Log.e("MainActivity", "Failed to take persistable URI permission", e)
-                    methodResult?.error("PERMISSION_ERROR", "Failed to take persistable URI permission", null)
+                    took = true
+                } catch (e: Exception) {
+                    Log.w("MainActivity", "Failed to take persistable URI permission", e)
+                }
+                when {
+                    covered != null -> methodResult?.success(covered.toString())
+                    took -> methodResult?.success(uri.toString())
+                    mod69IsTree(uri) -> methodResult?.error("NEED_PARENT", "No lasting permission for this folder", null)
+                    else -> methodResult?.error("PERMISSION_ERROR", "Failed to take persistable URI permission", null)
                 }
             } else {
                 methodResult?.error("INVALID_URI", "URI is null", null)
@@ -830,7 +938,7 @@ class MainActivity: FlutterFragmentActivity() {
         if (treeUri == Uri.EMPTY) return null
 
         return try {
-            val docId = DocumentsContract.getTreeDocumentId(treeUri)
+            val docId = mod69DocId(treeUri) // 69 mod: also "./document/<folder>" links
             val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId)
 
             val cursor = contentResolver.query(
@@ -868,7 +976,7 @@ class MainActivity: FlutterFragmentActivity() {
         if (treeUri == Uri.EMPTY) return emptyList()
 
         return try {
-            val docId = DocumentsContract.getTreeDocumentId(treeUri)
+            val docId = mod69DocId(treeUri) // 69 mod: also "./document/<folder>" links
             val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId)
 
             val names = mutableListOf<String>()

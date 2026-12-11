@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:lolisnatcher/src/handlers/search_handler.dart';
-import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/handlers/snatch_handler.dart';
 import 'package:lolisnatcher/src/handlers/viewer_handler.dart';
+import 'package:lolisnatcher/src/mod69/folder_tools.dart';
 
 /// 69 mod: makes a storage uri / path readable, e.g. "Internal / Pictures / Loli".
 String mod69ReadablePath(String raw) {
@@ -56,10 +56,15 @@ class _Mod69SavePathBarState extends State<Mod69SavePathBar> {
 
   Future<void> _change() async {
     if (!Platform.isAndroid) return;
-    final String newPath = await ServiceHandler.setExtDir();
-    if (newPath.isEmpty) return;
-    settings.extPathOverride = newPath;
-    await settings.saveSettings(restate: false);
+    await mod69PickFolder(context);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _browse() async {
+    if (!Platform.isAndroid) return;
+    final uri = await Mod69FolderBrowser.show(context);
+    if (uri == null || uri.isEmpty) return;
+    await mod69SaveFolder(uri);
     if (mounted) setState(() {});
   }
 
@@ -88,10 +93,18 @@ class _Mod69SavePathBarState extends State<Mod69SavePathBar> {
                       // 69 mod: full path, as many lines as needed
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
+                    // 69 mod: tags as folder name + rename
+                    Mod69TagFolderRow(onChanged: () => setState(() {})),
                   ],
                 ),
               ),
-              TextButton(onPressed: _change, child: const Text('Change')),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextButton(onPressed: _change, child: const Text('Change')),
+                  if (Platform.isAndroid) TextButton(onPressed: _browse, child: const Text('Browse')),
+                ],
+              ),
             ],
           ),
         ),
@@ -166,27 +179,47 @@ class Mod69FolderChip extends StatelessWidget {
 
   static Future<void> _show(BuildContext context) async {
     final settings = SettingsHandler.instance;
-    final folder = SnatchHandler.mod69FolderFor(null);
-    final path = mod69ReadablePath(settings.extPathOverride);
     await showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Saving to'),
-        content: Text(folder.isEmpty ? path : '$path / $folder'),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Close')),
-          if (Platform.isAndroid)
-            FilledButton(
-              onPressed: () async {
-                Navigator.of(ctx).pop();
-                final String newPath = await ServiceHandler.setExtDir();
-                if (newPath.isEmpty) return;
-                settings.extPathOverride = newPath;
-                await settings.saveSettings(restate: false);
-              },
-              child: const Text('Change folder'),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) {
+          final folder = SnatchHandler.mod69FolderFor(null);
+          final path = mod69ReadablePath(settings.extPathOverride);
+          return AlertDialog(
+            title: const Text('Saving to'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(folder.isEmpty ? path : '$path / $folder'),
+                const SizedBox(height: 8),
+                // 69 mod: tags as folder name + rename
+                Mod69TagFolderRow(onChanged: () => setState(() {})),
+              ],
             ),
-        ],
+            actions: [
+              TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Close')),
+              if (Platform.isAndroid)
+                TextButton(
+                  onPressed: () async {
+                    final uri = await Mod69FolderBrowser.show(ctx);
+                    if (uri == null || uri.isEmpty) return;
+                    await mod69SaveFolder(uri);
+                    setState(() {});
+                  },
+                  child: const Text('Browse'),
+                ),
+              if (Platform.isAndroid)
+                FilledButton(
+                  onPressed: () async {
+                    await mod69PickFolder(ctx);
+                    setState(() {});
+                  },
+                  child: const Text('Change folder'),
+                ),
+            ],
+          );
+        },
       ),
     );
   }

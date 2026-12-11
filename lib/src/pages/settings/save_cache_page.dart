@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:lolisnatcher/src/mod69/folder_tools.dart';
 import 'package:lolisnatcher/src/data/settings/image_quality.dart';
 import 'package:lolisnatcher/src/data/settings/video_cache_mode.dart';
 import 'package:lolisnatcher/src/handlers/service_handler.dart';
@@ -479,8 +480,9 @@ class _SaveCachePageState extends State<SaveCachePage> {
                   //String url = await ServiceHandler.setExtDir();
 
                   if (Platform.isAndroid) {
-                    final String newPath = await ServiceHandler.setExtDir();
-                    extPathOverride = newPath;
+                    // 69 mod: works with any picker, parent folder asked for when needed
+                    final String newPath = await mod69PickFolder(context);
+                    if (newPath.isNotEmpty) extPathOverride = newPath;
                     setState(() {});
                     // TODO Store uri in settings and make another button so can set seetings dir and pictures dir
                   } else {

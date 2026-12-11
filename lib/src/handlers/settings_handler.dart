@@ -167,6 +167,8 @@ class SettingsHandler {
   bool mod69UseHelper = true;
   // 69 mod: file name template, empty = app default
   String mod69NameTemplate = '';
+  /// 69 mod: renamed tag folders, JSON {"<search tags>": "<folder name>"}
+  String mod69FolderNames = '{}';
   /// 69 mod: options sent to 69-Media Helper with every download
   Map<String, dynamic> get mod69HelperOptions => {
     'maxBox': mod69MaxBox,
@@ -571,6 +573,10 @@ class SettingsHandler {
     'mod69NameTemplate': {
       'type': 'string',
       'default': '',
+    },
+    'mod69FolderNames': {
+      'type': 'string',
+      'default': '{}',
     },
     'mod69MaxBox': {
       'type': 'int',
@@ -1213,6 +1219,8 @@ class SettingsHandler {
         return mod69UseHelper;
       case 'mod69NameTemplate':
         return mod69NameTemplate;
+      case 'mod69FolderNames':
+        return mod69FolderNames;
       case 'mod69MaxBox':
         return mod69MaxBox;
       case 'mod69ToWebp':
@@ -1488,6 +1496,9 @@ class SettingsHandler {
         break;
       case 'mod69NameTemplate':
         mod69NameTemplate = validatedValue;
+        break;
+      case 'mod69FolderNames':
+        mod69FolderNames = validatedValue;
         break;
       case 'mod69MaxBox':
         mod69MaxBox = validatedValue;

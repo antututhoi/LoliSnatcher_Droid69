@@ -86,6 +86,10 @@ public final class Mod69Picker {
         return null;
     }
 
+    public static Intent systemIntent(Context c, Intent intent) {
+        return system(c, intent);
+    }
+
     private static Intent system(Context c, Intent intent) {
         try {
             List<ResolveInfo> list = c.getPackageManager().queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY);
@@ -105,8 +109,12 @@ public final class Mod69Picker {
         Intent out = null;
         if (MATERIAL_FILES.equals(choice)) out = withPackage(c, intent, MF);
         else if (MIXPLORER.equals(choice)) out = withPackage(c, intent, MX);
+        if (out == null && MIXPLORER.equals(choice)) {
+            // 69 mod: MiXplorer doesn't take a direct folder request; send the plain request like YTDLnis,
+            // so the phone lets you choose (MiXplorer can then be reached from there)
+            return intent;
+        }
         if (out == null && !SYSTEM.equals(choice)) {
-            // 69 mod: say it instead of silently opening the phone's picker
             try {
                 android.widget.Toast.makeText(c, choiceName(c) + " can't pick this here, using the phone's picker",
                         android.widget.Toast.LENGTH_LONG).show();

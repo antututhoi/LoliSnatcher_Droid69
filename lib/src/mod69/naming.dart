@@ -5,6 +5,7 @@ import 'package:lolisnatcher/src/data/booru_item.dart';
 import 'package:lolisnatcher/src/data/tag_type.dart';
 import 'package:lolisnatcher/src/handlers/search_handler.dart';
 import 'package:lolisnatcher/src/handlers/tag_handler.dart';
+import 'package:lolisnatcher/src/mod69/item_info.dart';
 
 /// 69 mod: file name template. Works with Grabber style (%date% - %artist% - %md5%.%ext%)
 /// and with {date} - {artist} - {md5}.
@@ -71,7 +72,7 @@ class Mod69Naming {
     final values = <String, String>{
       'booru': booru.name ?? '',
       'id': item.serverId ?? '',
-      'md5': item.md5String ?? '',
+      'md5': Mod69ItemInfo.md5Of(item) ?? '',
       'name': base.replaceFirst(RegExp('^${RegExp.escape(booru.name ?? '')}_'), ''),
       'artist': artists.isEmpty ? 'anonymous' : _shorter(artists).take(3).join(' '),
       'character': _shorter(_typed(item, TagType.character)).take(3).join(' '),

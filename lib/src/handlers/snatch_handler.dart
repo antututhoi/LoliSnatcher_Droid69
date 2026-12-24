@@ -15,6 +15,7 @@ import 'package:lolisnatcher/src/handlers/navigation_handler.dart';
 import 'package:lolisnatcher/src/handlers/search_handler.dart';
 import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
+import 'package:lolisnatcher/src/mod69/download_notifier.dart';
 import 'package:lolisnatcher/src/services/image_writer.dart';
 import 'package:lolisnatcher/src/utils/tools.dart';
 import 'package:lolisnatcher/src/widgets/common/flash_elements.dart';
@@ -90,9 +91,13 @@ class SnatchHandler {
     activeItem.value = newTotal > 0 && currentValue != null && progress < currentValue.booruItems.length
         ? currentValue.booruItems[progress]
         : null;
-    if (progressChanged && cancelToken != null && !cancelToken!.isCancelled) {
+    if (newTotal > 0 && newReceived >= newTotal) {
+      // 69 mod: fully received; converting / saving can take minutes and is not "stuck"
+      _stopProgressStuckTimer();
+    } else if (progressChanged && cancelToken != null && !cancelToken!.isCancelled) {
       _restartProgressStuckTimer();
     }
+    Mod69DownloadNotifier.update(force: newTotal > 0 && newReceived >= newTotal);
   }
 
   void onRemoveRetryItem(
@@ -185,6 +190,21 @@ class SnatchHandler {
     cancelToken?.cancel();
   }
 
+  bool _mod69Stop = false;
+
+  /// 69 mod: "Stop" in the notification. Everything left goes to the cancelled list (can be retried).
+  void mod69StopAll() {
+    if (!active.value) return;
+    _mod69Stop = true;
+    for (final q in queuedList) {
+      final n = q.booruItems.length;
+      Mod69DownloadNotifier.groupDone(all: n, exists: 0, failed: 0, cancelled: n);
+      cancelledItems.addAll(q.booruItems.map((e) => (booru: q.booru, item: e)));
+    }
+    queuedList.clear();
+    onCancel();
+  }
+
   void onRetryCurrent() {
     final token = cancelToken;
     if (token == null || token.isCancelled) {
@@ -212,7 +232,8 @@ class SnatchHandler {
   void _restartProgressStuckTimer() {
     _progressStuckTimer?.cancel();
     _progressStuckTimer = Timer(
-      const Duration(seconds: 10),
+      // 69 mod: 30 s (was 10): slow sites and a phone with the screen off need longer to answer
+      const Duration(seconds: 30),
       () {
         _progressStuckTimer = null;
         onRetryCurrent();
@@ -242,6 +263,7 @@ class SnatchHandler {
           item.ignoreExists,
           onCancelTokenCreate,
           _consumeRetryCurrent,
+          mod69Stopped: () => _mod69Stop,
           folder: item.folder,
           unfavourite: item.unfavourite,
           original: item.original,
@@ -338,6 +360,12 @@ class SnatchHandler {
             }
 
             if (isLastMessage) {
+              Mod69DownloadNotifier.groupDone(
+                all: item.booruItems.length,
+                exists: exists.length,
+                failed: failed.length,
+                cancelled: cancelled.length,
+              );
               existsItems.addAll(exists.map((e) => (booru: item.booru, item: e)));
               failedItems.addAll(failed.map((e) => (booru: item.booru, item: e)));
               cancelledItems.addAll(cancelled.map((e) => (booru: item.booru, item: e)));
@@ -353,6 +381,7 @@ class SnatchHandler {
             activeItem.value = null;
             received.value = 0;
             total.value = 0;
+            if (!isLastMessage) Mod69DownloadNotifier.itemHandled();
           },
           onDone: () {
             _stopProgressStuckTimer();
@@ -371,6 +400,8 @@ class SnatchHandler {
                 snatch(queuedList.removeAt(0));
               } else {
                 active.value = false;
+                _mod69Stop = false;
+                Mod69DownloadNotifier.finish();
                 // 69 mod: safety net, nothing may stay open (rclone / RSAF only uploads closed files)
                 unawaited(ServiceHandler.mod69CloseAll());
               }
@@ -387,6 +418,7 @@ class SnatchHandler {
     if (!active.value && current.value == null) {
       if (queuedList.isNotEmpty) {
         active.value = true;
+        Mod69DownloadNotifier.start();
         snatch(queuedList.removeAt(0));
       }
     }

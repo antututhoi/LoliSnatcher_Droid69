@@ -222,6 +222,7 @@ class MainActivity: FlutterFragmentActivity() {
     private fun mod69SaveProcessed(
         tmpPath: String, fileName: String, fileExt: String, mediaType: String,
         savePath: String, subDir: String?, options: Bundle?, original: Boolean, waitUpload: Boolean = false,
+        replace: Boolean = false,
     ): Any {
         val tmp = File(tmpPath)
         if (!tmp.isFile) throw IOException("downloaded file is missing")
@@ -252,9 +253,14 @@ class MainActivity: FlutterFragmentActivity() {
             // 69 mod: "wait for rclone upload": write under a temporary name, then rename it.
             // RSAF holds the rename until the upload is done, so a finished rename = uploaded.
             val partName = "$finalName.69part"
-            var uri = mod69CreateSafDoc(savePath, subDir, if (waitUpload) "application/octet-stream" else m, if (waitUpload) partName else finalName)
+            // 69 mod: the same file is in the folder already: write over it, no "(1)" copy
+            val old = if (replace && mod69ExistsInFolder(savePath, subDir, listOf(finalName), null)) {
+                mod69Dir(savePath, subDir, false)?.let { mod69Children(it)[finalName]?.first }
+            } else null
+            if (old != null && waitUpload) runCatching { DocumentsContract.deleteDocument(contentResolver, old) }
+            var uri = (if (waitUpload) null else old) ?: mod69CreateSafDoc(savePath, subDir, if (waitUpload) "application/octet-stream" else m, if (waitUpload) partName else finalName)
                 ?: throw IOException("could not create the file in the folder")
-            contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out, 1 shl 20) } }
+            contentResolver.openOutputStream(uri, if (uri == old) "wt" else "w")?.use { out -> file.inputStream().use { it.copyTo(out, 1 shl 20) } }
                 ?: throw IOException("could not write to the folder")
             var upload = ""
             if (waitUpload) {
@@ -274,9 +280,7 @@ class MainActivity: FlutterFragmentActivity() {
                     "failed"
                 }
             }
-            mod69Listings["$savePath|${subDir ?: ""}"]?.let { (t, set) ->
-                mod69Listings["$savePath|${subDir ?: ""}"] = Pair(t, set + finalName)
-            }
+            mod69Listings["$savePath|${subDir ?: ""}"]?.second?.add(finalName)
             val dims = mod69Dims(file)
             return mapOf("path" to uri.toString(), "name" to finalName, "old" to oldSize, "new" to file.length(),
                 "changed" to (r != null && r.changed), "w" to (dims?.get(0) ?: 0), "h" to (dims?.get(1) ?: 0),
@@ -287,33 +291,67 @@ class MainActivity: FlutterFragmentActivity() {
         }
     }
 
-    // 69 mod: file names per folder, listed once and kept a short while (rclone listing is slow)
-    private val mod69Listings = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, Set<String>>>()
+    // 69 mod: file names per folder, listed once and kept a while (rclone listing is slow)
+    private val mod69Listings = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, MutableSet<String>>>()
 
-    /** 69 mod: is any of [names] in the save folder (and its tab sub folder)? */
-    private fun mod69ExistsInFolder(savePath: String, subDir: String?, names: List<String>): Boolean {
+    /** 69 mod: everything in a folder with one question to the storage app: name -> (link, is folder). */
+    private fun mod69Children(dir: Uri): Map<String, Pair<Uri, Boolean>> {
+        val out = HashMap<String, Pair<Uri, Boolean>>()
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(dir, mod69DocId(dir))
+        contentResolver.query(
+            children,
+            arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE),
+            null, null, null,
+        )?.use { c ->
+            while (c.moveToNext()) {
+                val name = c.getString(1) ?: continue
+                out[name] = Pair(
+                    DocumentsContract.buildDocumentUriUsingTree(dir, c.getString(0)),
+                    c.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR,
+                )
+            }
+        } ?: throw IOException("can't read the folder")
+        return out
+    }
+
+    /** 69 mod: the save folder, or the tab folder inside it. null = the tab folder is not there and [create] is off. */
+    private fun mod69Dir(savePath: String, subDir: String?, create: Boolean): Uri? {
+        val root = DocumentFile.fromTreeUri(applicationContext, Uri.parse(savePath))?.uri ?: return null
+        if (subDir.isNullOrBlank()) return root
+        val key = "$savePath|$subDir"
+        mod69SubDirs[key]?.let { return it.uri }
+        val found = mod69Children(root)[subDir]?.takeIf { it.second }?.first
+            ?: (if (create) DocumentsContract.createDocument(contentResolver, root, DocumentsContract.Document.MIME_TYPE_DIR, subDir) else null)
+            ?: return null
+        DocumentFile.fromTreeUri(applicationContext, found)?.let { mod69SubDirs[key] = it }
+        return found
+    }
+
+    /** 69 mod: is any of [names], or a file with [md5] in its name, in the save folder (and its tab sub folder)? */
+    private fun mod69ExistsInFolder(savePath: String, subDir: String?, names: List<String>, md5: String?): Boolean {
         val key = "$savePath|${subDir ?: ""}"
         val now = System.currentTimeMillis()
         val cached = mod69Listings[key]
-        val listing = if (cached != null && now - cached.first < 120_000) cached.second else {
-            val root = DocumentFile.fromTreeUri(applicationContext, Uri.parse(savePath)) ?: return true
-            val dir = if (!subDir.isNullOrBlank()) root.findFile(subDir)?.takeIf { it.isDirectory } else root
-            val set = dir?.listFiles()?.mapNotNull { it.name }?.toHashSet() ?: hashSetOf()
+        val listing = if (cached != null && now - cached.first < 600_000) cached.second else {
+            val names1 = try {
+                mod69Dir(savePath, subDir, false)?.let { mod69Children(it).keys }
+            } catch (e: Exception) {
+                // the tab folder may have been moved or deleted since: look it up again
+                if (mod69SubDirs.remove(key) == null) throw e
+                mod69Dir(savePath, subDir, false)?.let { mod69Children(it).keys }
+            }
+            val set = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+            if (names1 != null) set.addAll(names1)
             mod69Listings[key] = Pair(now, set)
             set
         }
-        return names.any { it in listing }
+        return names.any { it in listing } || (!md5.isNullOrEmpty() && listing.any { it.contains(md5, true) && !it.endsWith(".69part") })
     }
 
     /** 69 mod: makes a file in the save folder (and its tab sub folder). */
     private fun mod69CreateSafDoc(savePath: String, subDir: String?, mime: String, displayName: String): Uri? {
-        val root = DocumentFile.fromTreeUri(applicationContext, Uri.parse(savePath)) ?: return null
-        val dir = if (!subDir.isNullOrBlank()) {
-            val key = "$savePath|$subDir"
-            mod69SubDirs[key] ?: (root.findFile(subDir)?.takeIf { it.isDirectory } ?: root.createDirectory(subDir))
-                ?.also { mod69SubDirs[key] = it }
-        } else root
-        return dir?.createFile(mime, displayName)?.uri
+        val dir = mod69Dir(savePath, subDir, true) ?: return null
+        return DocumentsContract.createDocument(contentResolver, dir, mime, displayName)
     }
 
     /**
@@ -379,6 +417,7 @@ class MainActivity: FlutterFragmentActivity() {
     @SuppressLint("WrongThread")
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        Mod69DownloadService.attach(this, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.noaisu.loliSnatcher/mod69_downloads"))
         val servicesChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SERVICES_CHANNEL)
         servicesChannel.setMethodCallHandler { call, result ->
             try {
@@ -549,7 +588,7 @@ class MainActivity: FlutterFragmentActivity() {
                         val savePath = call.argument<String>("savePath") ?: ""
                         val subDir = call.argument<String?>("subDir")
                         val names = call.argument<List<String>>("names") ?: emptyList()
-                        mod69Io(result, mod69TestIo) { mod69ExistsInFolder(savePath, subDir, names) }
+                        mod69Io(result, mod69TestIo) { mod69ExistsInFolder(savePath, subDir, names, call.argument<String?>("md5")) }
                     }
                     "mod69CloseAll" -> {
                         // 69 mod: close every file still open for writing
@@ -767,7 +806,7 @@ class MainActivity: FlutterFragmentActivity() {
                         val original = call.argument<Boolean>("original") ?: false
                         val waitUpload = call.argument<Boolean>("waitUpload") ?: false
                         if (tmpPath != null && fileName != null && fileExt != null && savePath != null) {
-                            mod69Io(result, mod69ConvertIo) { mod69SaveProcessed(tmpPath, fileName, fileExt, mediaType, savePath, subDir, options, original, waitUpload) }
+                            mod69Io(result, mod69ConvertIo) { mod69SaveProcessed(tmpPath, fileName, fileExt, mediaType, savePath, subDir, options, original, waitUpload, call.argument<Boolean>("replace") ?: false) }
                         } else {
                             result.error("INVALID_ARGUMENT", "One or more arguments are null", null)
                         }
@@ -889,7 +928,20 @@ class MainActivity: FlutterFragmentActivity() {
     override fun onDestroy() {
         localNetworkPermissionResult?.error("ACTIVITY_DESTROYED", "Local network permission request was interrupted", null)
         localNetworkPermissionResult = null
+        // 69 mod: the downloads run inside this screen's engine; without it there is nothing left to keep alive
+        if (!isChangingConfigurations) Mod69DownloadService.stop(this)
         super.onDestroy()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Mod69DownloadService.appVisible()
+    }
+
+    // 69 mod: leaving with "back" while files download only hides the app, so they go on
+    override fun finish() {
+        if (Mod69DownloadService.wanted && moveTaskToBack(true)) return
+        super.finish()
     }
 
     @RequiresApi(Build.VERSION_CODES.KITKAT)

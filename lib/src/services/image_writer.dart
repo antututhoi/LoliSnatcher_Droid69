@@ -13,6 +13,7 @@ import 'package:lolisnatcher/src/handlers/database_handler.dart';
 import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/mod69/downloaded_log.dart';
+import 'package:lolisnatcher/src/mod69/item_info.dart';
 import 'package:lolisnatcher/src/mod69/naming.dart';
 import 'package:lolisnatcher/src/mod69/saved_folders.dart';
 import 'package:lolisnatcher/src/services/saf_file_cache.dart';
@@ -41,20 +42,38 @@ class ImageWriter {
     bool original = false,
   }) async {
     // 69 mod: [original] = the full file exactly as the site has it (hold download, or HD on a marked item)
-    final String fileName = getFilename(item, booru);
+    // 69 mod: favourites / downloaded list -> the site the item really came from (name, headers)
+    booru = Mod69ItemInfo.sourceOf(item, booru);
     await setPaths();
     final bool useSaf = Platform.isAndroid && settingsHandler.extPathOverride.isNotEmpty;
-    // 69 mod: no tab folder (e.g. from the snatching history) -> the folder this file went into before
-    String safBase = this.path;
-    if (useSaf && folder.isEmpty) {
-      final before = await Mod69SavedFolders.get(item);
-      if (before != null) {
-        safBase = before.path;
-        folder = before.folder;
+
+    // 69 mod: look for this file where it was saved before, and in the folder it would go to now.
+    // Also when the "downloaded" mark was cleared, so it is never saved a second time.
+    final before = await Mod69SavedFolders.get(item);
+    final String? md5 = Mod69ItemInfo.md5Of(item);
+    if (!ignoreExists && before != null) {
+      if (await _mod69Find(useSaf, before.path, before.folder, [before.name], md5)) {
+        return _mod69AlreadyThere(item, unfavourite);
       }
     }
+    // no tab folder (e.g. from the downloaded list) -> the folder this file went into before
+    String basePath = this.path;
+    if (folder.isEmpty && before != null && before.path.startsWith('content://') == useSaf) {
+      basePath = before.path;
+      folder = before.folder;
+    }
+    if (!ignoreExists && await _mod69Find(useSaf, basePath, folder, const [], md5)) {
+      return _mod69AlreadyThere(item, unfavourite);
+    }
+
+    // 69 mod: favourites only know the links; ask the site for what the name template needs
+    await Mod69ItemInfo.complete(item, booru, settingsHandler.mod69NameTemplate);
+    final String fileName = getFilename(item, booru);
+    final bool uniqueName = _mod69UniqueName(fileName, item);
+
+    final String safBase = basePath;
     // 69 mod: sub folder (tab name). For normal folders it becomes part of the path.
-    final String path = useSaf ? safBase : (folder.isNotEmpty ? '${this.path}$folder/' : this.path);
+    final String path = useSaf ? safBase : (folder.isNotEmpty ? '$basePath$folder/' : basePath);
     if (!useSaf && folder.isNotEmpty) {
       try {
         await Directory(path).create(recursive: true);
@@ -63,35 +82,21 @@ class ImageWriter {
 
     // Don't do anything if file already exists
     final File image = File(path + fileName);
-    // print(path! + fileName);
     bool fileExists = await image.exists();
-    // 69 mod: storage folder (rclone): "downloaded before" only counts if the file is really there
-    // (so missing files download again, e.g. from the snatching history)
-    if (useSaf && !ignoreExists && item.isSnatched.value == true) {
+    if (!fileExists && !ignoreExists && uniqueName) {
       final String base = fileName.contains('.') ? fileName.substring(0, fileName.lastIndexOf('.')) : fileName;
-      final bool there = await ServiceHandler.mod69ExistsInFolder(
-        '$path/',
-        folder.isEmpty ? null : folder,
-        [fileName, '$base.webp', '$base.mp4', '$base.jpg', '$base.png', '$base.gif'],
-      );
-      if (!there) {
-        item.isSnatched.value = false;
-      } else {
-        fileExists = true;
-      }
+      fileExists = await _mod69Find(useSaf, basePath, folder, [
+        fileName,
+        for (final e in ['webp', 'mp4', 'webm', 'jpg', 'png', 'gif']) '$base.$e',
+      ], Mod69ItemInfo.md5Of(item));
     }
-    // if (fileExists) return null;
-    if (!ignoreExists && (fileExists || item.isSnatched.value == true)) {
-      item.isSnatched.value = true;
-      // 69 mod: "download favourites, then remove them"
-      if (unfavourite && item.isFavourite.value == true) {
-        item.isFavourite.value = false;
-      }
-      if (settingsHandler.dbEnabled) {
-        await settingsHandler.dbHandler.updateBooruItem(item, BooruUpdateMode.local);
-      }
-      return null;
+    if (!ignoreExists && !fileExists && item.isSnatched.value == true) {
+      // 69 mod: "downloaded before" only counts if the file is really there (missing files download again).
+      // With a name that can't be recognised, trust the mark.
+      if (!uniqueName && (before?.name ?? '').isEmpty) return _mod69AlreadyThere(item, unfavourite);
+      item.isSnatched.value = false;
     }
+    if (!ignoreExists && fileExists) return _mod69AlreadyThere(item, unfavourite);
     try {
       final fileNameSplit = fileName.split('.');
       final fileNameWoutExt = fileNameSplit.sublist(0, fileNameSplit.length - 1).join('.');
@@ -142,9 +147,16 @@ class ImageWriter {
             options: settingsHandler.mod69HelperOptions,
             original: !mod69Convert,
             waitUpload: settingsHandler.mod69WaitUpload,
+            // 69 mod: "download again" replaces the old copy instead of adding "(1)"
+            replace: uniqueName,
           );
           if (saved == null) throw Exception('Could not save the file to the storage folder');
-          await Mod69SavedFolders.remember(item, safBase, folder);
+          await Mod69SavedFolders.remember(
+            item,
+            safBase,
+            folder,
+            Mod69DownloadedLog.lastProcessed?.name ?? fileName,
+          );
         } finally {
           try {
             final f = File(tmpPath);
@@ -184,6 +196,9 @@ class ImageWriter {
         if (mod69Convert) {
           await ServiceHandler.mod69Process('$path$fileName', options: settingsHandler.mod69HelperOptions);
         }
+        final String savedName = Mod69DownloadedLog.lastProcessed?.name ?? fileName;
+        _mod69Listings[path]?.names.add(savedName);
+        await Mod69SavedFolders.remember(item, basePath, folder, savedName);
       }
 
       try {
@@ -270,6 +285,66 @@ class ImageWriter {
     return fileName;
   }
 
+  /// 69 mod: does the name belong to this one post only (it has the md5, the id or the site's file name)?
+  /// If not, two different posts can share a name, so a file with that name proves nothing.
+  bool _mod69UniqueName(String fileName, BooruItem item) {
+    if (settingsHandler.mod69NameTemplate.trim().isEmpty) return true;
+    final String md5 = Mod69ItemInfo.md5Of(item) ?? '';
+    final String id = item.serverId ?? '';
+    final String t = settingsHandler.mod69NameTemplate;
+    bool asks(String n) => t.contains('%$n%') || t.contains('{$n}');
+    return (md5.isNotEmpty && fileName.contains(md5)) ||
+        (id.isNotEmpty && asks('id') && fileName.contains(id)) ||
+        asks('name');
+  }
+
+  /// 69 mod: file names per normal folder, kept a short while
+  static final Map<String, ({DateTime at, Set<String> names})> _mod69Listings = {};
+
+  /// 69 mod: is one of [names], or any file with [md5] in its name, in this folder?
+  Future<bool> _mod69Find(bool saf, String base, String folder, List<String> names, String? md5) async {
+    final wanted = names.where((n) => n.isNotEmpty).toList();
+    if (wanted.isEmpty && (md5 ?? '').isEmpty) return false;
+    if (base.startsWith('content://')) {
+      if (!Platform.isAndroid) return false;
+      return ServiceHandler.mod69ExistsInFolder('$base/', folder.isEmpty ? null : folder, wanted, md5: md5);
+    }
+    if (saf) return false;
+    final String dir = folder.isEmpty ? base : '$base$folder/';
+    for (final n in wanted) {
+      if (await File('$dir$n').exists()) return true;
+    }
+    if ((md5 ?? '').isEmpty) return false;
+    var list = _mod69Listings[dir];
+    if (list == null || DateTime.now().difference(list.at).inMinutes >= 2) {
+      final found = <String>{};
+      try {
+        final d = Directory(dir);
+        if (await d.exists()) {
+          await for (final e in d.list(followLinks: false)) {
+            if (e is File) found.add(e.path.substring(e.path.lastIndexOf('/') + 1));
+          }
+        }
+      } catch (_) {}
+      list = (at: DateTime.now(), names: found);
+      _mod69Listings[dir] = list;
+    }
+    return list.names.any((n) => n.contains(md5!));
+  }
+
+  /// 69 mod: the file is in the folder already: mark it as downloaded, nothing to do
+  Future<Null> _mod69AlreadyThere(BooruItem item, bool unfavourite) async {
+    item.isSnatched.value = true;
+    // "download favourites, then remove them"
+    if (unfavourite && item.isFavourite.value == true) {
+      item.isFavourite.value = false;
+    }
+    if (settingsHandler.dbEnabled) {
+      await settingsHandler.dbHandler.updateBooruItem(item, BooruUpdateMode.local);
+    }
+    return null;
+  }
+
   String getFilename(
     BooruItem item,
     Booru booru,
@@ -310,6 +385,7 @@ class ImageWriter {
     bool ignoreExists,
     void Function(CancelToken)? onCancelTokenCreate,
     bool Function()? onRetryCurrent, {
+    bool Function()? mod69Stopped,
     String folder = '',
     bool unfavourite = false,
     bool original = false,
@@ -318,6 +394,11 @@ class ImageWriter {
     final List<BooruItem> existsList = [], failedList = [], cancelledList = [];
     bool skipColldown = false;
     for (int i = 0; i < snatched.length; i++) {
+      // 69 mod: "Stop" in the notification: the rest can be started again from the downloads panel
+      if (mod69Stopped?.call() ?? false) {
+        cancelledList.addAll(snatched.skip(i));
+        break;
+      }
       bool retryCurrent = false;
 
       if (skipColldown) {

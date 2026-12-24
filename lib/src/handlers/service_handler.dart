@@ -121,18 +121,19 @@ class ServiceHandler {
     }
   }
 
-  /// 69 mod: is any of [names] in the folder (and its sub folder)?
-  static Future<bool> mod69ExistsInFolder(String savePath, String? subDir, List<String> names) async {
+  /// 69 mod: is any of [names], or a file with [md5] in its name, in the folder (and its sub folder)?
+  static Future<bool> mod69ExistsInFolder(String savePath, String? subDir, List<String> names, {String? md5}) async {
     try {
       return await platform.invokeMethod<bool>('mod69ExistsInFolder', {
             'savePath': savePath,
             'subDir': subDir,
             'names': names,
+            'md5': md5,
           }) ??
-          true;
+          false;
     } catch (e) {
       log(e);
-      return true; // can't tell -> keep the old "downloaded" mark
+      return false; // can't read the folder: the save itself will show the real error
     }
   }
 
@@ -506,8 +507,10 @@ class ServiceHandler {
     Map<String, dynamic>? options,
     bool original = false,
     bool waitUpload = false,
+    bool replace = false,
   }) async {
     final r = await platform.invokeMethod<dynamic>('mod69SaveProcessed', {
+      'replace': replace,
       'waitUpload': waitUpload,
       'tmpPath': tmpPath,
       'fileName': fileName,

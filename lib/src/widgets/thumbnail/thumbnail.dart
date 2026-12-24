@@ -739,16 +739,15 @@ class _ThumbnailState extends State<_ThumbnailImage> {
             if (widget.isStandalone && widget.item.isHidden)
               Container(
                 alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.5),
+                  color: Colors.black.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(iconSize * 0.1),
                 ),
-                width: iconSize,
+                // 69 mod: wider box, it also names the hidden tags
+                width: max(iconSize, constraints.maxWidth * 0.9),
                 height: iconSize,
-                child: const Icon(
-                  CupertinoIcons.eye_slash,
-                  color: Colors.white,
-                ),
+                child: _Mod69HiddenTags(item: widget.item),
               ),
             if (widget.isStandalone)
               ValueListenableBuilder(
@@ -811,6 +810,40 @@ class _ThumbnailState extends State<_ThumbnailImage> {
     return Material(
       color: Colors.transparent,
       child: imageStack,
+    );
+  }
+}
+
+/// 69 mod: which hidden tags blurred this thumbnail
+class _Mod69HiddenTags extends StatelessWidget {
+  const _Mod69HiddenTags({required this.item});
+
+  final BooruItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final tags = SettingsHandler.instance.parseTagsList(item.tagsList, isCapped: false).hiddenTags;
+    final shown = tags.take(3).map((t) => t.replaceAll('_', ' ')).toList();
+    if (tags.length > 3) shown.add('+${tags.length - 3}');
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(CupertinoIcons.eye_slash, color: Colors.white, size: 20),
+        if (shown.isNotEmpty)
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                shown.join('\n'),
+                maxLines: 5,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.2, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

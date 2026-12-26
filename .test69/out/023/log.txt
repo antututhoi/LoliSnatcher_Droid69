@@ -1,0 +1,11 @@
+[0, 128, 1080, 2400] *     View | 
+[0, 810, 1080, 2400] *     View | Booru
+[912, 841, 1038, 967] *     Button | Close
+[0, 1009, 1080, 1151] *     View |  Mock /  Danbooru
+[42, 1054, 95, 1106] *     View | 
+[0, 1151, 1080, 1293] *     ImageView |  Safebooru /  Gelbooru
+[0, 1293, 1080, 1434] *     View |  Favourites /  Favourites
+[0, 1434, 1080, 1576] *     View |  Downloads /  Downloads
+[762, 2180, 1038, 2306] *     Button | Return
+[0, 0, 1080, 128] *     View | Scrim
+exit 0

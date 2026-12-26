@@ -1,0 +1,60 @@
+rclone alone on the PC side: 30 files in 108 s
+limit answers: 225
+     25     "reason": "RATE_LIMIT_EXCEEDED"
+     25       "quota_unit": "1/min/{project}",
+     25       "quota_metric": "drive.googleapis.com/default",
+     25       "quota_location": "global",
+     25       "quota_limit_value": "840000",
+     25       "quota_limit": "defaultPerMinutePerProject",
+== converting
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 24.3 MB/s (3133 bytes in 0.000s)
+/tmp/w/Mock.json: 1 file pushed, 0 skipped. 1.3 MB/s (125 bytes in 0.000s)
+tap Show roots [0, 128, 147, 254]
+tap fake [168, 537, 714, 588]
+tap New folder [700, 128, 827, 254]
+tap OK [800, 954, 968, 1080]
+tap USE THIS FOLDER [37, 2211, 1043, 2337]
+tap ALLOW [790, 1325, 968, 1451]
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 1.0 MB/s (3137 bytes in 0.003s)
+13:14:45 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 7 | 74%  ·  28.9 MB of 38.6 MB | null | bar 74 / 100
+13:14:50 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 7 | Saving to your folder… | null | bar 0 / 100
+13:14:55 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 7 | Saving to your folder… | null | bar 0 / 100
+13:15:00 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 7 | Saving to your folder… | null | bar 0 / 100
+13:15:05 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 7 | Saving to your folder… | null | bar 0 / 100
+13:15:11 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 7 | Saving to your folder… | null | bar 0 / 100
+13:15:16 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 7 | Saving to your folder… | null | bar 0 / 100
+13:15:21 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 7 | Saving to your folder… | null | bar 0 / 100
+13:15:26 com.noaisu.loliSnatcher.mod69 | Downloading 2 of 7 | 18%  ·  6.1 MB of 32.1 MB | null | bar 18 / 100
+13:15:31 com.noaisu.loliSnatcher.mod69 | Downloading 2 of 7 | 86%  ·  27.7 MB of 32.1 MB | null | bar 86 / 100
+13:15:37 com.noaisu.loliSnatcher.mod69 | Downloading 2 of 7 | Saving to your folder… | null | bar 0 / 100
+13:15:42 com.noaisu.loliSnatcher.mod69 | Downloading 2 of 7 | Saving to your folder… | null | bar 0 / 100
+13:15:47 com.noaisu.loliSnatcher.mod69 | Downloading 2 of 7 | Saving to your folder… | null | bar 0 / 100
+13:15:53 com.noaisu.loliSnatcher.mod69 | Downloading 2 of 7 | Saving to your folder… | null | bar 0 / 100
+13:15:58 com.noaisu.loliSnatcher.mod69 | Downloading 3 of 7 | 1%  ·  0.3 MB of 25.8 MB | null | bar 1 / 100
+13:16:03 com.noaisu.loliSnatcher.mod69 | Downloading 3 of 7 | 60%  ·  15.7 MB of 25.8 MB | null | bar 60 / 100
+13:16:08 com.noaisu.loliSnatcher.mod69 | Downloading 3 of 7 | Saving to your folder… | null | bar 0 / 100
+13:16:13 com.noaisu.loliSnatcher.mod69 | Downloading 3 of 7 | Saving to your folder… | null | bar 0 / 100
+13:16:19 com.noaisu.loliSnatcher.mod69 | Downloading 3 of 7 | Saving to your folder… | null | bar 0 / 100
+13:16:24 com.noaisu.loliSnatcher.mod69 | Downloading 3 of 7 | Saving to your folder… | null | bar 0 / 100
+13:16:29 com.noaisu.loliSnatcher.mod69 | Downloading 4 of 7 | 69%  ·  6.5 MB of 9.4 MB | null | bar 69 / 100
+13:16:34 com.noaisu.loliSnatcher.mod69 | Downloading 5 of 7 | Saving to your folder… | null | bar 0 / 100
+13:16:39 com.noaisu.loliSnatcher.mod69 | Downloading 6 of 7 | Saving to your folder… | null | bar 0 / 100
+13:16:45 com.noaisu.loliSnatcher.mod69 | Downloading 7 of 7 | Starting… | null | bar 0 / 100
+13:16:50 com.noaisu.loliSnatcher.mod69 | Downloads finished | 7 saved | null | bar 0 / 0
+574745 av1,video,854,480 aac,audio mjpeg,video,320,180  11-02-2026 10.01 lin_hua starlight_garden 4aebcaec535ce16552fe76adf06bed36.mp4
+235969 av1,video,640,480 mjpeg,video,320,240  11-02-2026 10.01 mizu_pen iron_harbor 9257814b9fb3f7f060e7090773e4ae1f.mp4
+319474 av1,video,640,480 mjpeg,video,320,240  11-02-2026 10.01 lin_hua sky_library 70a0a46726071db27c6419a798e9def1.mp4
+827405 av1,video,854,480 aac,audio mjpeg,video,320,180  11-02-2026 10.01 aoki_studio sky_library c347bf8282dac580ff8c927f3d2eee16.mp4
+694697 av1,video,854,480 aac,audio mjpeg,video,320,180  11-02-2026 10.01 ren_paints iron_harbor ad898ceec605d16d5788964d0296bf4f.mp4
+156045 av1,video,640,480 mjpeg,video,320,240  11-02-2026 10.01 aoki_studio starlight_garden 3dc9f0c8430b36dbdafca93e6f62a72b.mp4
+70150 webp,video,1280,935  11-02-2026 10.01 mizu_pen sky_library d5b6089a7face901344a1b91d89b91ef.webp
+original 40495930 c347bf8282dac580ff8c927f3d2eee16 .mp4
+original 33696685 ad898ceec605d16d5788964d0296bf4f .mp4
+original 27031934 4aebcaec535ce16552fe76adf06bed36 .mp4
+original 9863318 d5b6089a7face901344a1b91d89b91ef .png
+original 9863318 d5b6089a7face901344a1b91d89b91ef .png
+original 9863318 d5b6089a7face901344a1b91d89b91ef .png
+original 744403 70a0a46726071db27c6419a798e9def1 .gif
+original 555226 9257814b9fb3f7f060e7090773e4ae1f .gif
+original 374407 3dc9f0c8430b36dbdafca93e6f62a72b .gif
+exit 0

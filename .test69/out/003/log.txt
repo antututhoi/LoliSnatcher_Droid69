@@ -1,0 +1,36 @@
+tap Close [331, 2190, 589, 2316]
+[0, 149, 147, 275] *     Button | 
+[168, 128, 912, 296]       View | Tab | 1/1 |  / 24,102
+[168, 149, 310, 296] *     ImageView | 
+[315, 149, 912, 296] *     View | no_humans scenery / Safebooru
+[933, 149, 1059, 275] *     View | 
+[933, 149, 1059, 275] *     Button | 
+[26, 338, 535, 847] *     View | 
+[545, 338, 1054, 847] *     View | 
+[26, 857, 535, 1366] *     View | 
+[545, 857, 1054, 1366] *     View | 
+[26, 1376, 535, 1885] *     View | 
+[545, 1376, 1054, 1885] *     View | 
+[26, 1895, 535, 2400] *     View | 
+[545, 1895, 1054, 2400] *     View | 
+[0, 128, 405, 443] *     View | Saving to / Pictures (default) / no_humans scenery / no_humans scenery
+[205, 160, 395, 286] *     Button | Change
+[0, 307, 89, 412] *     Button | Tags → folder
+[110, 296, 236, 422] *     Button | Rename folder
+[206, 286, 393, 412] *     Button | Browse
+[0, 443, 405, 590] *     Button | Download favourites of this tab, then remove them
+[0, 590, 405, 716] *     View | Downloaded (0) / Tab 2 of 2
+[0, 716, 405, 1886]       View |  ヽ(ˇヘˇ)ノ  / No items in queue
+[0, 1886, 405, 2038] *     Button | Select all
+[0, 2038, 405, 2187] *     Button | Snatcher
+[0, 2187, 405, 2337] *     Button | Snatching history
+[32, 2190, 1049, 2306] *     View | 
+[55, 2208, 433, 2287]       View | no humans
+[55, 2208, 328, 2287] *     View | 
+[328, 2208, 412, 2287] *     View | 
+[433, 2208, 727, 2287]       View | scenery
+[433, 2208, 643, 2287] *     View | 
+[643, 2208, 727, 2287] *     View | 
+[815, 2193, 930, 2303] *     View | 
+[930, 2193, 1046, 2303] *     View | 
+exit 0

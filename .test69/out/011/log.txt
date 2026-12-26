@@ -1,0 +1,17 @@
+1|1other||
+2|border||
+3|bush||
+4|clouds||
+5|house||
+6|long_sleeves||
+7|no_humans||
+8|original||
+297
+|297
+<?xml version="1.0" encoding="UTF-8"?><tags type="array"><tag type="0" count="126" name="yk_funa" ambiguous="false" id="773131"/>
+<?xml version="1.0" encoding="UTF-8"?><tags type="array"><tag type="0" count="6" name="sakuto_101" ambiguous="false" id="68757225"/>
+<?xml version="1.0" encoding="UTF-8"?><tags type="array"><tag type="0" count="40" name="bisbiswas" ambiguous="false" id="78703768"/>
+<?xml version="1.0" encoding="UTF-8"?><tags type="array"><tag type="3" count="13563" name="kirby_(series)" ambiguous="false" id="18291"/>
+<?xml version="1.0" encoding="UTF-8"?><tags type="array"><tag type="4" count="9324" name="kirby" ambiguous="false" id="8187"/>
+<?xml version="1.0" encoding="UTF-8"?><tags type="array"><tag type="0" count="63837" name="cloudy_sky" ambiguous="false" id="20338"/>
+exit 0

@@ -1,0 +1,16 @@
+== 1 retry
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 34.8 MB/s (3140 bytes in 0.000s)
+NOT FOUND Stop
+16:09:18 com.noaisu.loliSnatcher.mod69 | Downloads finished | 10 saved | null | bar 0 / 0
+folders:
+     10 Boorus/batch0/
+== 4 list after closing
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 55.9 MB/s (3140 bytes in 0.000s)
+NOT FOUND Downloaded
+-rw-------  1 u0_a216 u0_a216 7844 2026-12-26 16:09 mod69_downloaded_list.json
+== 3 restricted
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 28.7 MB/s (3140 bytes in 0.000s)
+/tmp/w/Mock.json: 1 file pushed, 0 skipped. 1.4 MB/s (126 bytes in 0.000s)
+tap Open settings [593, 2028, 1007, 2154]
+16:11:29 com.noaisu.loliSnatcher.mod69 | Downloads finished | 10 saved | null | bar 0 / 0
+exit 0

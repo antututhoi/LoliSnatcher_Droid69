@@ -1,0 +1,62 @@
+tap Import configuration [84, 1117, 494, 1180]
+[64, 254, 319, 380] *     Button | Images
+[341, 254, 571, 380] *     Button | Audio
+[593, 254, 840, 380] *     Button | Videos
+[862, 254, 1080, 380] *     Button | Documents
+[63, 380, 890, 538]       TextView | Recent files
+[890, 396, 1017, 522] *     Button | Grid view
+[0, 128, 147, 254] *     ImageButton | Show roots
+[189, 155, 354, 226]       TextView | Recent
+[827, 128, 954, 254] *     Button | Search
+[954, 128, 1080, 254] *     ImageView | More options
+[0, 538, 1080, 730] *     LinearLayout | 
+[189, 577, 399, 634]       TextView | rclone.conf
+[189, 645, 539, 688]       TextView | 11:58 AM, 161 B, BIN file
+[891, 538, 1080, 727] *     FrameLayout | Preview the file rclone.conf
+tap rclone.conf [189, 577, 399, 634]
+[84, 354, 289, 407]       TextView | Permissions
+[42, 428, 1038, 617] *     View | 
+[84, 465, 645, 528]       TextView | Disable battery optimization
+[84, 528, 772, 581]       TextView | Needed to upload files in the background.
+[84, 680, 230, 733]       TextView | Remotes
+[42, 754, 1038, 943] *     View | 
+[84, 791, 351, 854]       TextView | Add a remote
+[84, 854, 736, 907]       TextView | Add a new rclone remote configuration.
+[42, 948, 1038, 1137] *     View | 
+[84, 985, 187, 1048]       TextView | gtest
+[84, 1048, 509, 1101]       TextView | Encrypt/Decrypt a remote
+[42, 1142, 1038, 1331] *     View | 
+[84, 1179, 177, 1242]       TextView | slow
+[84, 1242, 227, 1295]       TextView | WebDAV
+[84, 1394, 306, 1447]       TextView | Configuration
+[42, 1468, 1038, 1657] *     View | 
+[84, 1505, 494, 1568]       TextView | Import configuration
+[84, 1568, 797, 1621]       TextView | Import an existing rclone configuration file.
+[42, 1662, 1038, 1851] *     View | 
+[84, 1699, 491, 1762]       TextView | Export configuration
+[84, 1762, 803, 1815]       TextView | Export current rclone configuration to a file.
+[84, 1914, 228, 1967]       TextView | Behavior
+[42, 1988, 1038, 2262] * [x] View | 
+[84, 2014, 441, 2077]       TextView | Add file extension
+[84, 2077, 827, 2236]       TextView | When creating a new file, automatically add the file extension corresponding to the file type.
+[42, 2267, 1038, 2400] *     View | 
+[84, 2293, 620, 2356]       TextView | Pretend to be local storage
+[84, 2356, 827, 2400]       TextView | Present the rclone remotes as local storage to the Storage Access Framework. This forces compatibility with apps that only allow selecting local files.
+[43, 175, 261, 249]       TextView | 69-RSAF
+Added: com.chiller3.rsaf.mod69
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 3.7 MB/s (285 bytes in 0.000s)
+/tmp/w/Safebooru.json: 1 file pushed, 0 skipped. 3.4 MB/s (176 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/product/etc/selinux/product_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+		/odm/etc/selinux/odm_file_contexts
+[11, 139, 137, 265] *     Button | Back
+[168, 178, 1059, 225]       View | What's new: 2.5.3+5220
+[42, 317, 648, 385]       View | 2.5.3 - Languages and fixes
+[42, 440, 276, 509]       View | Changelog
+[42, 564, 1038, 2169]       View | If you encounter any issues or have suggestions, please post them on GitHub Issues or on our Discord server. /  /  / [WE NEED YOUR HELP]: We are looking for vol
+[331, 2190, 589, 2316] *     Button | Close
+[631, 2190, 1038, 2316] *     Button | Visit releases
+exit 0

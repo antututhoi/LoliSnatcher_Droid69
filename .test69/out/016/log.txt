@@ -1,0 +1,43 @@
+com.noaisu.loliSnatcher.mod69 | Downloads finished | 30 saved | null | bar 0 / 0
+com.chiller3.rsaf.mod69 | File operations in progress | Waiting for VFS cache cleanup |  | bar  / 
+30
+android_metadata
+BooruItem
+Tag
+ImageTag
+SearchHistory
+TabRestore
+PinnedTag
+60|http://10.0.2.2:8088/t/217ceec47e83dc347ef5c97f772acb99.jpg|http://10.0.2.2:8088/o/217ceec47e83dc347ef5c97f772acb99.jpg|http://10.0.2.2:8088/o/217ceec47e83dc347ef5c97f772acb99.jpg|http://10.0.2.2:8088/posts/9031|image|1|0
+0|id|INTEGER|0||1
+1|thumbnailURL|TEXT|0||0
+2|sampleURL|TEXT|0||0
+3|fileURL|TEXT|0||0
+4|postURL|TEXT|0||0
+5|mediaType|TEXT|0||0
+6|isSnatched|INTEGER|0||0
+7|isFavourite|INTEGER|0||0
+0|0|0
+wal
+/tmp/w/db/store.db: 1 file pushed, 0 skipped. 16.7 MB/s (77824 bytes in 0.004s)
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 35.9 MB/s (3145 bytes in 0.000s)
+[168, 128, 912, 296]       View | Tab | 1/1
+[168, 149, 310, 296] *     View | 
+[213, 181, 265, 233] *     View | 
+[315, 149, 912, 296] *     View | scenery / Mock
+[933, 149, 1059, 275] *     View | 
+[933, 149, 1059, 275] *     Button | 
+[26, 338, 535, 847] *     View | 
+0
+0|0|0
+wal
+/tmp/w/db/store.db: 1 file pushed, 0 skipped. 173.1 MB/s (69632 bytes in 0.000s)
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 29.9 MB/s (3151 bytes in 0.000s)
+[168, 128, 912, 296]       View | Tab | 1/1
+[168, 149, 310, 296] *     View | 
+[213, 181, 265, 233] *     View | 
+[315, 149, 912, 296] *     View | scenery / Mock
+[933, 149, 1059, 275] *     View | 
+[933, 149, 1059, 275] *     Button | 
+[26, 338, 535, 847] *     View | 
+exit 0

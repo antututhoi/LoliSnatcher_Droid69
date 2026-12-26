@@ -1,0 +1,24 @@
+[{"id": 9060, "file_url": "http://10.0.2.2:8088/o/1ae89743a6906570165293e9faf2368e.jpg", "large_file_url": "http://10.0.2.2:8088/o/1ae89743a6906570165293e9faf2368e.jpg", "preview_file_url": "http://10.0.2.2:8088/t/1ae89743a6906570165293e9faf2368e.jpg", "tag_string": "aoki_studio starlight_garden han
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 51.1 MB/s (3146 bytes in 0.000s)
+/tmp/w/Mock.json: 1 file pushed, 0 skipped. 2.2 MB/s (127 bytes in 0.000s)
+[0, 149, 147, 275] *     Button | 
+[168, 128, 912, 296]       View | Tab | 1/1
+[168, 149, 310, 296] *     View | 
+[213, 181, 265, 233] *     View | 
+[315, 149, 912, 296] *     View | scenery / Mock
+[933, 149, 1059, 275] *     View | 
+[933, 149, 1059, 275] *     Button | 
+[26, 338, 535, 847] *     View | 
+[545, 338, 1054, 847] *     View | 
+[26, 857, 535, 1366] *     View | 
+[545, 857, 1054, 1366] *     View | 
+[26, 1376, 535, 1885] *     View | 
+[545, 1376, 1054, 1885] *     View | 
+[26, 1895, 535, 2400] *     View | 
+[545, 1895, 1054, 2400] *     View | 
+[0, 128, 405, 443] *     View | Saving to / rclone / gtest / Boorus / scenery / scenery
+[205, 160, 395, 286] *     Button | Change
+[0, 307, 89, 412] *     Button | Tags → folder
+[110, 296, 236, 422] *     Button | Rename folder
+[206, 286, 393, 412] *     Button | Browse
+exit 0

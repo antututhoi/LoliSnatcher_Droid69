@@ -25,6 +25,14 @@ class S(BaseHTTPRequestHandler):
         if u.path=='/posts.json':
             t=(q.get('tags') or [''])[0].split(); L=[p for p in P if all(str(p['id'])==x[3:] if x.startswith('id:') else ':' in x or x in p['tag_string'].split() for x in t)]
             n=int((q.get('limit')or['20'])[0]); g=max(1,int((q.get('page')or['1'])[0])); b=json.dumps(L[(g-1)*n:g*n]).encode(); ct='application/json'
+        elif u.path=='/post.xml':
+            # yande.re's format: no tag types here
+            b=('<?xml version="1.0"?><posts count="5" offset="0">'+''.join(f'<post id="{p["id"]}" tags="{p["tag_string"]}" created_at="1790000000" score="1" md5="{p["md5"]}" file_url="{p["file_url"]}" sample_url="{p["file_url"]}" preview_url="{p["preview_file_url"]}" width="1000" height="1300" rating="s" source=""/>' for p in P if 'batch3' in p['tag_string'])+'</posts>').encode(); ct='application/xml'
+        elif u.path=='/post.json':
+            i=(q.get('tags')or[''])[0][3:]; L=[p for p in P if str(p['id'])==i]; T={}
+            for p in L:
+                T={p['tag_string_artist']:'artist',p['tag_string_copyright']:'copyright',p['tag_string_character']:'character',**{g:'general' for g in p['tag_string_general'].split()}}
+            b=json.dumps({'posts':[{'id':int(i or 0)}],'tags':T}).encode(); ct='application/json'
         elif u.path in F: b=F[u.path]; ct={'mp4':'video/mp4','gif':'image/gif','png':'image/png','webm':'video/webm'}.get(u.path.rsplit('.',1)[1],'image/jpeg')
         elif u.path.endswith('.json'): b=b'[]'; ct='application/json'
         else: s.send_error(404); return

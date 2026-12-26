@@ -42,6 +42,7 @@ import 'package:lolisnatcher/src/handlers/search_handler.dart';
 import 'package:lolisnatcher/src/handlers/secure_storage_handler.dart';
 import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/pages/settings/language_page.dart';
+import 'package:lolisnatcher/src/mod69/downloaded_log.dart';
 import 'package:lolisnatcher/src/services/get_perms.dart';
 import 'package:lolisnatcher/src/services/saf_file_cache.dart';
 import 'package:lolisnatcher/src/utils/clipboard.dart';
@@ -2611,6 +2612,8 @@ class SettingsHandler {
         postInitMessage.value = loc.init.loadingBoorus;
         await loadBoorus();
       }
+      // 69 mod: the Downloaded list of last time
+      unawaited(Mod69DownloadedLog.load());
       await externalAction();
     } catch (e, s) {
       postInitMessage.value = loc.errorExclamation;

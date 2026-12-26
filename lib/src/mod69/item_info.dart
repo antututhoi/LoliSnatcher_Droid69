@@ -1,15 +1,20 @@
 import 'dart:async';
 
+import 'package:html/parser.dart' show parse;
+
 import 'package:lolisnatcher/src/boorus/booru_type.dart';
+import 'package:lolisnatcher/src/boorus/gelbooru_alikes_handler.dart';
 import 'package:lolisnatcher/src/boorus/idol_sankaku_handler.dart';
 import 'package:lolisnatcher/src/boorus/sankaku_handler.dart';
 import 'package:lolisnatcher/src/data/booru.dart';
 import 'package:lolisnatcher/src/data/booru_item.dart';
 import 'package:lolisnatcher/src/data/tag.dart';
 import 'package:lolisnatcher/src/data/tag_type.dart';
+import 'package:lolisnatcher/src/handlers/booru_handler.dart';
 import 'package:lolisnatcher/src/handlers/booru_handler_factory.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/handlers/tag_handler.dart';
+import 'package:lolisnatcher/src/utils/dio_network.dart';
 import 'package:lolisnatcher/src/utils/logger.dart';
 
 /// 69 mod: favourites and the downloaded list only store links and tag names.
@@ -84,10 +89,13 @@ class Mod69ItemInfo {
     item.serverId ??= idOf(item);
     if (source.type?.isFavouritesOrDownloads == true) return;
 
-    bool needsTypes() => _asks(template, ['artist', 'copyright', 'character']) && item.tagsList.any(_unknown);
+    // these two sites have neither tag types nor an md5 to give, asking again would be for nothing
+    final bool plain = source.type?.isPhilomena == true || source.type?.isBooruOnRails == true;
+    bool needsTypes() =>
+        !plain && _asks(template, ['artist', 'copyright', 'character']) && item.tagsList.any(_unknown);
     bool needsPost() =>
         (_asks(template, ['date']) && (item.postDate ?? '').isEmpty) ||
-        (_asks(template, ['md5']) && (item.md5String ?? '').isEmpty) ||
+        (!plain && _asks(template, ['md5']) && (item.md5String ?? '').isEmpty) ||
         (_asks(template, ['rating']) && (item.rating ?? '').isEmpty);
     if (!needsTypes() && !needsPost()) return;
 
@@ -155,6 +163,13 @@ class Mod69ItemInfo {
       }
     }
 
+    // sites the app itself never asks for tag types
+    if (needsTypes() && source.type?.isMoebooru == true && id.isNotEmpty) {
+      await _moebooruTypes(id, source, handler);
+    } else if (needsTypes() && handler is GelbooruAlikesHandler && !handler.hasLoadItemSupport) {
+      await _pageTypes(item, handler);
+    }
+
     // 3. the post's own page (fills the tag types; works on a copy, so the item's links stay as they are)
     if (needsTypes() && handler.hasLoadItemSupport) {
       await handler.loadItem(
@@ -168,6 +183,52 @@ class Mod69ItemInfo {
         ),
       );
       await _settle(needsTypes);
+    }
+  }
+
+  static const Map<String, TagType> _typeNames = {
+    'artist': TagType.artist,
+    'copyright': TagType.copyright,
+    'character': TagType.character,
+    'general': TagType.none,
+    'meta': TagType.meta,
+    'metadata': TagType.meta,
+  };
+
+  /// yande.re, Konachan …: the post together with the type of each of its tags
+  static Future<void> _moebooruTypes(String id, Booru source, BooruHandler handler) async {
+    final response = await DioNetwork.get(
+      '${source.baseURL}/post.json?api_version=2&include_tags=1&limit=1&tags=id:$id',
+      headers: handler.getHeaders(),
+    );
+    final data = response.data;
+    final tags = data is Map ? data['tags'] : null;
+    if (tags is! Map) return;
+    for (final e in tags.entries) {
+      await TagHandler.instance.addTagsWithType(
+        [e.key.toString()],
+        _typeNames[e.value.toString()] ?? TagType.none,
+      );
+    }
+  }
+
+  /// Safebooru, tbib …: the list of tags beside the picture on the post's page
+  static Future<void> _pageTypes(BooruItem item, BooruHandler handler) async {
+    if (item.postURL.isEmpty) return;
+    final response = await DioNetwork.get(item.postURL, headers: handler.getHeaders());
+    final page = parse(response.data.toString());
+    for (final li in page.querySelectorAll('li[class*="tag-type-"]')) {
+      final kind = RegExp(r'tag-type-(\w+)').firstMatch(li.className)?.group(1);
+      final name = li
+          .querySelectorAll('a')
+          .map((a) => a.text.trim())
+          .where((x) => x.isNotEmpty && !const ['?', '+', '-', '–'].contains(x))
+          .lastOrNull;
+      if (name == null) continue;
+      await TagHandler.instance.addTagsWithType(
+        [name.replaceAll(' ', '_')],
+        _typeNames[kind] ?? TagType.none,
+      );
     }
   }
 }

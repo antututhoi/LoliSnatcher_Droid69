@@ -114,26 +114,27 @@ class SnatchHandler {
     cancelledItems.clear();
   }
 
+  /// 69 mod: where a file was going and how, so a retry does the same again
+  final Expando<_Mod69Origin> _mod69Origins = Expando();
+
+  _Mod69Origin _mod69OriginOf(BooruItem item) =>
+      _mod69Origins[item] ?? (folder: '', original: false, unfavourite: false);
+
   Future<void> onRetryAll({
     required int cooldown,
     bool ignoreExists = false,
   }) async {
     final itemsToRetry = [...existsItems, ...failedItems, ...cancelledItems];
-    final Set<Booru> uniqueBoorus = itemsToRetry.map((i) => i.booru).toSet();
-    final Map<Booru, List<BooruItem>> booruItemsMap = {};
-    booruItemsMap.addEntries(uniqueBoorus.map((b) => MapEntry(b, [])));
-    for (int i = 0; i < itemsToRetry.length; i++) {
-      final BooruItem item = itemsToRetry[i].item;
-      final Booru booru = itemsToRetry[i].booru;
-      final List<BooruItem> items = booruItemsMap[booru]!;
-      items.add(item);
-      booruItemsMap[booru] = items;
+    // 69 mod: files of one site can come from different tabs, so group by folder and options too
+    final Map<(Booru, _Mod69Origin), List<BooruItem>> groups = {};
+    for (final r in itemsToRetry) {
+      groups.putIfAbsent((r.booru, _mod69OriginOf(r.item)), () => []).add(r.item);
     }
 
     final List<SnatchItem> snatchItems = [];
     await Future.wait(
-      booruItemsMap.entries.map((entry) async {
-        final booru = entry.key;
+      groups.entries.map((entry) async {
+        final (booru, origin) = entry.key;
         final items = entry.value;
         final booruHandler = BooruHandlerFactory().getBooruHandler([booru], 10).booruHandler;
         if (booruHandler.hasLoadItemSupport) {
@@ -157,6 +158,9 @@ class SnatchHandler {
             cooldown,
             booru,
             ignoreExists || items.any((i) => existsItems.any((e) => e.item == i)),
+            folder: origin.folder,
+            unfavourite: origin.unfavourite,
+            original: origin.original,
           ),
         );
       }),
@@ -172,12 +176,16 @@ class SnatchHandler {
     required int cooldown,
     bool ignoreExists = false,
   }) {
+    final origin = _mod69OriginOf(record.item);
     queuedList.add(
       SnatchItem(
         [record.item],
         cooldown,
         record.booru,
         ignoreExists,
+        folder: origin.folder,
+        unfavourite: origin.unfavourite,
+        original: origin.original,
       ),
     );
 
@@ -190,6 +198,12 @@ class SnatchHandler {
     cancelToken?.cancel();
   }
 
+  void _mod69RememberOrigin(SnatchItem q) {
+    for (final i in q.booruItems) {
+      _mod69Origins[i] = (folder: q.folder, original: q.original, unfavourite: q.unfavourite);
+    }
+  }
+
   bool _mod69Stop = false;
 
   /// 69 mod: "Stop" in the notification. Everything left goes to the cancelled list (can be retried).
@@ -197,6 +211,7 @@ class SnatchHandler {
     if (!active.value) return;
     _mod69Stop = true;
     for (final q in queuedList) {
+      _mod69RememberOrigin(q);
       final n = q.booruItems.length;
       Mod69DownloadNotifier.groupDone(all: n, exists: 0, failed: 0, cancelled: n);
       cancelledItems.addAll(q.booruItems.map((e) => (booru: q.booru, item: e)));
@@ -247,6 +262,7 @@ class SnatchHandler {
   }
 
   Future snatch(SnatchItem item) async {
+    _mod69RememberOrigin(item);
     status.value = queuedList.isNotEmpty
         ? '0/${item.booruItems.length}/${queuedList.length}'
         : '0/${item.booruItems.length}';
@@ -586,6 +602,8 @@ class SnatchHandler {
     queuedList.removeListener(queuedListListener);
   }
 }
+
+typedef _Mod69Origin = ({String folder, bool original, bool unfavourite});
 
 class SnatchItem {
   SnatchItem(

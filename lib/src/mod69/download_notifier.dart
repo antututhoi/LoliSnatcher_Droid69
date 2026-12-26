@@ -1,9 +1,11 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:lolisnatcher/src/handlers/snatch_handler.dart';
 import 'package:lolisnatcher/src/utils/logger.dart';
+import 'package:lolisnatcher/src/widgets/common/flash_elements.dart';
 
 /// 69 mod: keeps downloads running while another app is open (Android foreground service)
 /// and shows them in one notification: "3 of 20", a bar, and a Stop button.
@@ -28,6 +30,39 @@ class Mod69DownloadNotifier {
       if (call.method == 'stop') SnatchHandler.instance.mod69StopAll();
     });
     update(force: true);
+    _warnIfRestricted();
+  }
+
+  static bool _warned = false;
+
+  /// Battery > "Restricted": Android stops the downloads soon after the app is left, without a word.
+  static Future<void> _warnIfRestricted() async {
+    if (_warned) return;
+    try {
+      if (await _channel.invokeMethod<bool>('restricted') != true) return;
+      _warned = true;
+      await FlashElements.showSnackbar(
+        key: 'mod69_battery',
+        isKeyUnique: true,
+        duration: const Duration(seconds: 15),
+        title: const Text('Downloads will stop when you leave the app', style: TextStyle(fontSize: 18)),
+        content: const Text('The battery setting of this app is "Restricted". Set it to "Unrestricted".'),
+        leadingIcon: Icons.battery_alert,
+        sideColor: Colors.orange,
+        actionsBuilder: (context, controller) => [
+          ElevatedButton.icon(
+            onPressed: () {
+              controller.dismiss();
+              _send('batterySettings', {});
+            },
+            icon: const Icon(Icons.settings),
+            label: const Text('Open settings'),
+          ),
+        ],
+      );
+    } catch (e, s) {
+      Logger.Inst().log(e.toString(), 'Mod69DownloadNotifier', 'restricted', LogTypes.exception, s: s);
+    }
   }
 
   static void itemHandled() {

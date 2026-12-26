@@ -12,6 +12,7 @@ import 'package:lolisnatcher/src/mod69/item_info.dart';
 /// Names: booru, id, md5, name, artist, character, copyright, tags, rating, tab, date, ext
 ///  - date = when it was posted ("MM-dd-yyyy HH.mm", like Grabber), or today when the site gives no date
 ///  - artist = "anonymous" when there is none (like Grabber)
+///  - md5 = the post number when the site gives no md5
 ///  - copyright: when one name contains another, only the shorter one is kept (like Grabber)
 class Mod69Naming {
   Mod69Naming._();
@@ -22,6 +23,11 @@ class Mod69Naming {
   static List<String> _typed(BooruItem item, TagType type) {
     final names = <String>[];
     for (final t in item.tagsList) {
+      // Derpibooru / Twibooru write it into the tag itself: "artist:name"
+      if (type == TagType.artist && t.fullString.toLowerCase().startsWith('artist:')) {
+        names.add(t.fullString.substring(7));
+        continue;
+      }
       TagType tt = t.tagType;
       if (tt == TagType.none) {
         try {
@@ -69,10 +75,13 @@ class Mod69Naming {
     final ext = item.fileExt ?? (dot > 0 ? originalName.substring(dot + 1) : '');
     final date = _postDate(item) ?? DateTime.now();
     final artists = _typed(item, TagType.artist);
+    // some sites (Derpibooru, Twibooru) give no md5: the post number keeps the name unique
+    String md5 = Mod69ItemInfo.md5Of(item) ?? '';
+    if (md5.isEmpty && !t.contains(RegExp(r'%id%|\{id\}'))) md5 = item.serverId ?? '';
     final values = <String, String>{
       'booru': booru.name ?? '',
       'id': item.serverId ?? '',
-      'md5': Mod69ItemInfo.md5Of(item) ?? '',
+      'md5': md5,
       'name': base.replaceFirst(RegExp('^${RegExp.escape(booru.name ?? '')}_'), ''),
       'artist': artists.isEmpty ? 'anonymous' : _shorter(artists).take(3).join(' '),
       'character': _shorter(_typed(item, TagType.character)).take(3).join(' '),

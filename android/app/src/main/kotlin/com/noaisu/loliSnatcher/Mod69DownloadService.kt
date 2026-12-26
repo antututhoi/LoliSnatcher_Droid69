@@ -2,6 +2,7 @@ package com.noaisu.loliSnatcher
 
 import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -11,6 +12,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
@@ -18,6 +20,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -130,6 +133,19 @@ class Mod69DownloadService : Service() {
                     "finish" -> {
                         stop(app)
                         finished(app, call.arguments as? Map<*, *> ?: emptyMap<Any, Any>())
+                        result.success(null)
+                    }
+                    // Battery > "Restricted" in the app's settings
+                    "restricted" -> result.success(
+                        Build.VERSION.SDK_INT >= 28 &&
+                            app.getSystemService(ActivityManager::class.java).isBackgroundRestricted
+                    )
+                    "batterySettings" -> {
+                        runCatching {
+                            activity.startActivity(
+                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null))
+                            )
+                        }
                         result.success(null)
                     }
                     else -> result.notImplemented()

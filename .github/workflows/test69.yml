@@ -1,0 +1,41 @@
+name: 69 Virtual phone test
+on:
+  push:
+    branches: [test69]
+    paths: ['.test69/start.txt']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: test69
+  cancel-in-progress: true
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: test69}
+      - name: Get the apps
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir -p /tmp/apk
+          gh run download 51517749553 -R "$GITHUB_REPOSITORY" -n 69-lolisnatcher-apk -D /tmp/apk
+          curl -s https://api.github.com/repos/antututhoi/RSAF69/releases/tags/rsaf69-latest -H "Authorization: Bearer $GH_TOKEN" | grep browser_download_url | cut -d'"' -f4 | grep x86_64 | xargs -n1 curl -sSL -O --output-dir /tmp/apk
+          ls -la /tmp/apk
+          curl -sSL https://downloads.rclone.org/rclone-current-linux-amd64.zip -o /tmp/r.zip && unzip -q -j /tmp/r.zip '*/rclone' -d /tmp && sudo mv /tmp/rclone /usr/local/bin/ && rclone version | head -1
+          pip install -q pillow
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 8G
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .test69/agent.sh

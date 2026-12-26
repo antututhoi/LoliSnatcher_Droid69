@@ -1,0 +1,53 @@
+com.noaisu.loliSnatcher.mod69 | Downloads finished | 0 saved  ·  30 already there | null | bar 0 / 0
+com.noaisu.loliSnatcher.mod69 | Downloads finished | 0 saved  ·  30 already there | null | bar 0 / 0
+com.noaisu.loliSnatcher.mod69 | Downloads finished | 0 saved  ·  30 already there | null | bar 0 / 0
+com.noaisu.loliSnatcher.mod69 | Downloads finished | 0 saved  ·  30 already there | null | bar 0 / 0
+com.noaisu.loliSnatcher.mod69 | Downloads finished | 0 saved  ·  30 already there | null | bar 0 / 0
+com.noaisu.loliSnatcher.mod69 | Downloads finished | 0 saved  ·  30 already there | null | bar 0 / 0
+after Clear snatched + download again:
+files: 30  copies with (1): 0  rewritten: 0
+0|0|0
+wal
+/tmp/w/db/store.db: 1 file pushed, 0 skipped. 177.1 MB/s (69632 bytes in 0.000s)
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 28.8 MB/s (3151 bytes in 0.000s)
+/tmp/w/Mock.json: 1 file pushed, 0 skipped. 1.3 MB/s (126 bytes in 0.000s)
+[315, 149, 912, 296] *     View | batch1 / Mock
+10
+0
+0|0|0
+wal
+/tmp/w/db/store.db: 1 file pushed, 0 skipped. 148.6 MB/s (69632 bytes in 0.000s)
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 57.4 MB/s (3151 bytes in 0.000s)
+[0, 149, 147, 275] *     Button | 
+[168, 128, 912, 296]       View | Tab | 1/1
+[168, 149, 310, 296] *     View | 
+[213, 181, 265, 233] *     View | 
+[315, 149, 912, 296] *     View | batch1 / Mock
+[933, 149, 1059, 275] *     View | 
+[933, 149, 1059, 275] *     Button | 
+[26, 338, 535, 847] *     View | 
+[545, 338, 1054, 847] *     View | 
+[26, 857, 535, 1366] *     View | 
+[545, 857, 1054, 1366] *     View | 
+[26, 1376, 535, 1885] *     View | 
+[545, 1376, 1054, 1885] *     View | 
+[26, 1895, 535, 2400] *     View | 
+[545, 1895, 1054, 2400] *     View | 
+[0, 128, 405, 443] *     View | Saving to / rclone / gtest / Boorus / batch1 / batch1
+[205, 160, 395, 286] *     Button | Change
+[0, 307, 89, 412] *     Button | Tags → folder
+[110, 296, 236, 422] *     Button | Rename folder
+[206, 286, 393, 412] *     Button | Browse
+[0, 443, 405, 590] *     Button | Download favourites of this tab, then remove them
+[0, 590, 405, 716] *     View | Downloaded (0) / Tab 2 of 2
+[0, 716, 405, 1886]       View |  ヽ(ー_ー)ノ  / No items in queue
+[0, 1886, 405, 2038] *     Button | Select all
+[0, 2038, 405, 2187] *     Button | Snatcher
+[0, 2187, 405, 2337] *     Button | Snatching history
+[32, 2190, 1049, 2306] *     View | 
+[55, 2208, 329, 2287]       View | batch1
+[55, 2208, 245, 2287] *     View | 
+[245, 2208, 329, 2287] *     View | 
+[815, 2193, 930, 2303] *     View | 
+[930, 2193, 1046, 2303] *     View | 
+exit 0

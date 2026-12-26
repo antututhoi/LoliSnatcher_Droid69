@@ -1,0 +1,2 @@
+[0, 0, 270, 2400]       View | Dismiss
+exit 0

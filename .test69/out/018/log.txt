@@ -1,0 +1,6 @@
+com.noaisu.loliSnatcher.mod69 | Downloads finished | 30 saved | null | bar 0 / 0
+com.chiller3.rsaf.mod69 | File operations in progress | Waiting for VFS cache cleanup |  | bar  / 
+as original:
+files: 30  copies with (1): 0  zero size: 0  rewritten: 30  size changed: 0
+full pictures sent by the site: 30
+exit 0

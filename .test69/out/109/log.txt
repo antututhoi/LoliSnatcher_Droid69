@@ -1,0 +1,5 @@
+yande checked 10 site knows the artist for 6 and the parody for 6
+tbib checked 10 site knows the artist for 1 and the parody for 6
+Google before: 30 files
+left on the test account: 0
+exit 0

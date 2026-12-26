@@ -27,6 +27,23 @@ jobs:
           pip install -q pillow
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - name: Build a test copy of 69-Media Helper, sign both apps with a throwaway key
+        run: |
+          git clone -q --depth 1 https://github.com/antututhoi/69-media-helper /tmp/mh && cd /tmp/mh
+          sed -i "s/arm64-v8a/x86_64/g" app/build.gradle
+          keytool -genkeypair -keystore /tmp/throwaway.jks -storepass throwaway -keypass throwaway -alias t -keyalg RSA -dname CN=test -validity 30
+          chmod +x gradlew; for i in 1 2 3; do ./gradlew --no-daemon -q assembleDebug 2>&1 | tail -15; ls app/build/outputs/apk/debug/*.apk && break; sleep 20; done
+          cp $(ls app/build/outputs/apk/debug/*.apk | head -1) /tmp/apk/69-Media-Helper-x86_64-test.apk || true
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); rm -f /tmp/apk/69-LoliSnatcher-23.apk
+          for a in /tmp/apk/*LoliSnatcher*.apk /tmp/apk/*Helper*.apk; do $BT/apksigner sign --ks /tmp/throwaway.jks --ks-pass pass:throwaway "$a"; done
+          ls -la /tmp/apk
+      - name: Google test folder key (kept off the branch and out of logs)
+        env: {CONF: '${{ secrets.RCLONE_TEST_CONF }}'}
+        run: |
+          umask 077; mkdir -p /tmp/key; printf '%s\n' "$CONF" | tr -d '\r' > /tmp/key/g.conf
+          [ -n "$CONF" ] && echo "the secret is there" || echo "::warning::RCLONE_TEST_CONF is empty"
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36

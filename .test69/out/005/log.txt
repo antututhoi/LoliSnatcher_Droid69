@@ -1,0 +1,4 @@
+tap No [53, 2153, 524, 2285]
+NOT FOUND Change
+[810, 0, 1080, 2400]       View | Dismiss
+exit 0

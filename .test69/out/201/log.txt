@@ -1,0 +1,23 @@
+69-LoliSnatcher-24-x86_64-test-only.apk
+69-LoliSnatcher-24-x86_64-test-only.apk.idsig
+69-Media-Helper-x86_64-test.apk
+69-Media-Helper-x86_64-test.apk.idsig
+RSAF-NONE.r621.g08bc137-x86_64-release.apk
+All files should be loaded. Notifying the device.
+Install command complete in 7541 ms
+Success
+/tmp/w/phone.conf: 1 file pushed, 0 skipped. 3.4 MB/s (160 bytes in 0.000s)
+tap Import configuration [84, 791, 494, 854]
+tap rclone.conf [189, 577, 399, 634]
+[84, 659, 170, 722]       TextView | fake
+/tmp/w/x: 1 file pushed, 0 skipped. 0.0 MB/s (3 bytes in 0.000s)
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 0.7 MB/s (228 bytes in 0.000s)
+/tmp/w/Mock.json: 1 file pushed, 0 skipped. 2.4 MB/s (126 bytes in 0.000s)
+tap Close [331, 2190, 589, 2316]
+tap Show roots [0, 128, 147, 254]
+tap fake [168, 537, 714, 588]
+tap New folder [700, 128, 827, 254]
+tap OK [800, 954, 968, 1080]
+tap USE THIS FOLDER [37, 2211, 1043, 2337]
+tap ALLOW [790, 1325, 968, 1451]
+exit 0

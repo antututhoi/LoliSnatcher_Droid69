@@ -1,0 +1,88 @@
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 50.4 MB/s (3145 bytes in 0.000s)
+12:58:41 com.noaisu.loliSnatcher.mod69 | Downloading 4 of 30 | 0%  ·  0.0 MB of 1.6 MB | null | bar 0 / 100
+12:58:46 com.noaisu.loliSnatcher.mod69 | Downloading 7 of 30 | Saving to your folder… | null | bar 0 / 100
+12:58:52 com.noaisu.loliSnatcher.mod69 | Downloading 11 of 30 | Starting… | null | bar 0 / 100
+12:58:57 com.noaisu.loliSnatcher.mod69 | Downloading 14 of 30 | Saving to your folder… | null | bar 0 / 100
+12:59:02 com.noaisu.loliSnatcher.mod69 | Downloading 18 of 30 | Starting… | null | bar 0 / 100
+12:59:07 com.noaisu.loliSnatcher.mod69 | Downloading 21 of 30 | Starting… | null | bar 0 / 100
+12:59:13 com.noaisu.loliSnatcher.mod69 | Downloading 23 of 30 | Saving to your folder… | null | bar 0 / 100
+12:59:18 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Starting… | null | bar 0 / 100
+12:59:23 com.noaisu.loliSnatcher.mod69 | Downloading 30 of 30 | Starting… | null | bar 0 / 100
+12:59:28 com.noaisu.loliSnatcher.mod69 | Downloads finished | 30 saved | null | bar 0 / 0
+normal folder: 30, copies 0
+11-01-2026 10.56 aoki_studio sky_library f29c2e52fb126215ef0b8d45ff021cdd.jpg
+11-02-2026 10.57 mizu_pen starlight_garden b6591e8560bbf9ba1cd0fc7a4d38e75d.jpg
+3.44.3 2024-03-24 21:15:01 d68fb8b5dbb8305e00d2dd14d8fe6b3d9f67e2459102ff160d956a6b75ddc18e (64-bit)
+0|0|0
+wal
+/tmp/w/db/store.db: 1 file pushed, 0 skipped. 258.0 MB/s (45056 bytes in 0.000s)
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 50.9 MB/s (3145 bytes in 0.000s)
+tap Show roots [0, 128, 147, 254]
+tap gdrive [168, 684, 714, 735]
+tap New folder [700, 128, 827, 254]
+tap OK [800, 954, 968, 1080]
+tap USE THIS FOLDER [37, 2211, 1043, 2337]
+tap ALLOW [790, 1325, 968, 1451]
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 48.6 MB/s (3134 bytes in 0.000s)
+com.noaisu.loliSnatcher.mod69 | Downloading 1 of 30 | Starting… | null | bar 0 / 100
+Now forced in to deep idle mode
+13:01:16 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 30 | Starting… | null | bar 0 / 100
+13:01:21 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 30 | Starting… | null | bar 0 / 100
+13:01:26 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 30 | Starting… | null | bar 0 / 100
+13:01:31 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 30 | Starting… | null | bar 0 / 100
+13:01:36 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 30 | Saving to your folder… | null | bar 0 / 100
+13:01:41 com.noaisu.loliSnatcher.mod69 | Downloading 3 of 30 | Saving to your folder… | null | bar 0 / 100
+13:01:46 com.noaisu.loliSnatcher.mod69 | Downloading 5 of 30 | Saving to your folder… | null | bar 0 / 100
+13:01:51 com.noaisu.loliSnatcher.mod69 | Downloading 8 of 30 | Starting… | null | bar 0 / 100
+13:01:56 com.noaisu.loliSnatcher.mod69 | Downloading 10 of 30 | Saving to your folder… | null | bar 0 / 100
+13:02:02 com.noaisu.loliSnatcher.mod69 | Downloading 12 of 30 | Saving to your folder… | null | bar 0 / 100
+13:02:07 com.noaisu.loliSnatcher.mod69 | Downloading 13 of 30 | Saving to your folder… | null | bar 0 / 100
+13:02:12 com.noaisu.loliSnatcher.mod69 | Downloading 13 of 30 | Saving to your folder… | null | bar 0 / 100
+13:02:17 com.noaisu.loliSnatcher.mod69 | Downloading 13 of 30 | Saving to your folder… | null | bar 0 / 100
+13:02:22 com.noaisu.loliSnatcher.mod69 | Downloading 13 of 30 | Saving to your folder… | null | bar 0 / 100
+13:02:27 com.noaisu.loliSnatcher.mod69 | Downloading 13 of 30 | Saving to your folder… | null | bar 0 / 100
+13:02:32 com.noaisu.loliSnatcher.mod69 | Downloading 13 of 30 | Saving to your folder… | null | bar 0 / 100
+13:02:37 com.noaisu.loliSnatcher.mod69 | Downloading 13 of 30 | Saving to your folder… | null | bar 0 / 100
+13:02:42 com.noaisu.loliSnatcher.mod69 | Downloading 16 of 30 | Starting… | null | bar 0 / 100
+13:02:47 com.noaisu.loliSnatcher.mod69 | Downloading 18 of 30 | Saving to your folder… | null | bar 0 / 100
+13:02:52 com.noaisu.loliSnatcher.mod69 | Downloading 20 of 30 | Saving to your folder… | null | bar 0 / 100
+13:02:57 com.noaisu.loliSnatcher.mod69 | Downloading 23 of 30 | Saving to your folder… | null | bar 0 / 100
+13:03:02 com.noaisu.loliSnatcher.mod69 | Downloading 25 of 30 | Saving to your folder… | null | bar 0 / 100
+13:03:07 com.noaisu.loliSnatcher.mod69 | Downloading 25 of 30 | Saving to your folder… | null | bar 0 / 100
+13:03:12 com.noaisu.loliSnatcher.mod69 | Downloading 25 of 30 | Saving to your folder… | null | bar 0 / 100
+13:03:17 com.noaisu.loliSnatcher.mod69 | Downloading 25 of 30 | Saving to your folder… | null | bar 0 / 100
+13:03:22 com.noaisu.loliSnatcher.mod69 | Downloading 25 of 30 | Saving to your folder… | null | bar 0 / 100
+13:03:28 com.noaisu.loliSnatcher.mod69 | Downloading 25 of 30 | Saving to your folder… | null | bar 0 / 100
+13:03:33 com.noaisu.loliSnatcher.mod69 | Downloading 25 of 30 | Saving to your folder… | null | bar 0 / 100
+13:03:38 com.noaisu.loliSnatcher.mod69 | Downloading 25 of 30 | Saving to your folder… | null | bar 0 / 100
+13:03:43 com.noaisu.loliSnatcher.mod69 | Downloading 25 of 30 | Saving to your folder… | null | bar 0 / 100
+13:03:48 com.noaisu.loliSnatcher.mod69 | Downloading 25 of 30 | Saving to your folder… | null | bar 0 / 100
+13:03:53 com.noaisu.loliSnatcher.mod69 | Downloading 26 of 30 | Saving to your folder… | null | bar 0 / 100
+13:03:58 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:04:03 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:04:08 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:04:13 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:04:18 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:04:23 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:04:28 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:04:33 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:04:38 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:04:43 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:04:48 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:04:53 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:04:59 com.noaisu.loliSnatcher.mod69 | Downloading 28 of 30 | Saving to your folder… | null | bar 0 / 100
+13:05:04 com.noaisu.loliSnatcher.mod69 | Downloads finished | 30 saved | null | bar 0 / 0
+com.noaisu.loliSnatcher.mod69 | Downloads finished | 30 saved | null | bar 0 / 0
+com.chiller3.rsaf.mod69 | File operations in progress | Waiting for VFS cache cleanup |  | bar  / 
+on Google Drive: 0, copies 0, same name twice: 0
+12-26 13:04:58.955  1405  1405 I NotificationListener: received notification posted event - com.chiller3.rsaf.mod69#UserHandle{0},category=-1
+12-26 13:04:58.965  1405  1405 I NotificationListener: received notification posted event - com.chiller3.rsaf.mod69#UserHandle{0},category=-1
+12-26 13:05:00.003  1405  1405 I NotificationListener: received notification posted event - com.chiller3.rsaf.mod69#UserHandle{0},category=-1
+12-26 13:05:00.996  1405  1405 I NotificationListener: received notification posted event - com.chiller3.rsaf.mod69#UserHandle{0},category=-1
+12-26 13:05:01.009  1405  1405 I NotificationListener: received notification posted event - com.chiller3.rsaf.mod69#UserHandle{0},category=-1
+12-26 13:05:02.249  1405  1405 I NotificationListener: received notification posted event - com.chiller3.rsaf.mod69#UserHandle{0},category=-1
+12-26 13:05:03.304  1405  1405 I NotificationListener: received notification posted event - com.chiller3.rsaf.mod69#UserHandle{0},category=-1
+12-26 13:05:03.312  1405  1405 I NotificationListener: received notification posted event - com.chiller3.rsaf.mod69#UserHandle{0},category=-1
+12-26 13:05:03.801  1405  1405 I NotificationListener: Handling notification state refresh for com.chiller3.rsaf.mod69#0
+12-26 13:05:04.388  1405  1405 I NotificationListener: received notification posted event - com.chiller3.rsaf.mod69#UserHandle{0},category=-1
+exit 0

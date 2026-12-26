@@ -11,7 +11,7 @@ for i in range(1,61):
     d.text((60,60),str(i),fill='white',font_size=260)
     b=io.BytesIO(); im.save(b,'JPEG',quality=88); full=b.getvalue()+r.randbytes(r.randint(600_000,2_500_000)); m=hashlib.md5(full).hexdigest()
     im.thumbnail((300,390)); t=io.BytesIO(); im.save(t,'JPEG'); F[f'/o/{m}.jpg']=full; F[f'/t/{m}.jpg']=t.getvalue()
-    a,c,h=A[i%4],C[i%3],H[i%3]; g='scenery shapes test'
+    a,c,h=A[i%4],C[i%3],H[i%3]; g=f'scenery batch{(i-1)//10}'
     P.append(dict(id=9000+i,file_url=f'{B}/o/{m}.jpg',large_file_url=f'{B}/o/{m}.jpg',preview_file_url=f'{B}/t/{m}.jpg',tag_string=f'{a} {c} {h} {g}',tag_string_general=g,tag_string_artist=a,tag_string_copyright=c,tag_string_character=h,tag_string_meta='',file_size=len(full),image_height=1300,image_width=1000,rating='g',score=1,source='',md5=m,uploader_id=1,created_at=f'2026-11-{i%28+1:02d}T10:{i%60:02d}:00.000-00:00',last_noted_at=None,last_commented_at=None))
 P.reverse()
 class S(BaseHTTPRequestHandler):

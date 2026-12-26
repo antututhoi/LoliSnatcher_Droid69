@@ -1,0 +1,61 @@
+on Google Drive: 30, copies (1): 0, same name twice: 0, empty: 0
+scenery/
+undamaged 30 of 30
+12-26 13:05:02.045  7006  7006 D KeepAliveService: Received intent: Intent { xflg=0x4 cmp=com.chiller3.rsaf.mod69/com.chiller3.rsaf.rclone.KeepAliveService (has extras) }
+12-26 13:05:02.045  7006  7006 D KeepAliveService: State updated: State(open=0, syncUploading=0, asyncUploading=0, asyncPending=0)
+12-26 13:05:02.045  7006  7006 D KeepAliveService: Delayed exit in 40 seconds
+12-26 13:05:02.045   669   764 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.chiller3.rsaf.mod69/com.chiller3.rsaf
+12-26 13:05:03.099  7006  7006 D KeepAliveService: Received intent: Intent { xflg=0x4 cmp=com.chiller3.rsaf.mod69/com.chiller3.rsaf.rclone.KeepAliveService (has extras) }
+12-26 13:05:03.099  7006  7006 D KeepAliveService: State updated: State(open=1, syncUploading=0, asyncUploading=0, asyncPending=0)
+12-26 13:05:03.100   669  1931 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.chiller3.rsaf.mod69/com.chiller3.rsaf
+12-26 13:05:03.108  7006  7006 D KeepAliveService: Received intent: Intent { xflg=0x4 cmp=com.chiller3.rsaf.mod69/com.chiller3.rsaf.rclone.KeepAliveService (has extras) }
+12-26 13:05:03.108  7006  7006 D KeepAliveService: State updated: State(open=0, syncUploading=1, asyncUploading=0, asyncPending=0)
+12-26 13:05:03.109   669   764 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.chiller3.rsaf.mod69/com.chiller3.rsaf
+12-26 13:05:04.157  7006  7006 D KeepAliveService: Received intent: Intent { xflg=0x4 cmp=com.chiller3.rsaf.mod69/com.chiller3.rsaf.rclone.KeepAliveService (has extras) }
+12-26 13:05:04.158  7006  7006 D KeepAliveService: State updated: State(open=0, syncUploading=0, asyncUploading=0, asyncPending=0)
+12-26 13:05:04.162  7006  7006 D KeepAliveService: Delayed exit in 40 seconds
+12-26 13:05:04.165   669  1736 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.chiller3.rsaf.mod69/com.chiller3.rsaf
+12-26 13:05:44.166  7006  7006 D KeepAliveService: Exiting
+== again, screen on, as original (writes over the same files)
+0|0|0
+wal
+/tmp/w/db/store.db: 1 file pushed, 0 skipped. 332.4 MB/s (45056 bytes in 0.000s)
+/tmp/w/settings.json: 1 file pushed, 0 skipped. 48.9 MB/s (3134 bytes in 0.000s)
+13:06:58
+13:07:13 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 30 | Saving to your folder… | null | bar 0 / 100
+13:07:18 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 30 | Saving to your folder… | null | bar 0 / 100
+13:07:23 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 30 | Saving to your folder… | null | bar 0 / 100
+13:07:29 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 30 | Saving to your folder… | null | bar 0 / 100
+13:07:34 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 30 | Saving to your folder… | null | bar 0 / 100
+13:07:39 com.noaisu.loliSnatcher.mod69 | Downloading 1 of 30 | Saving to your folder… | null | bar 0 / 100
+13:07:44 com.noaisu.loliSnatcher.mod69 | Downloading 4 of 30 | Saving to your folder… | null | bar 0 / 100
+13:07:49 com.noaisu.loliSnatcher.mod69 | Downloading 8 of 30 | Starting… | null | bar 0 / 100
+13:07:55 com.noaisu.loliSnatcher.mod69 | Downloading 10 of 30 | Saving to your folder… | null | bar 0 / 100
+13:08:00 com.noaisu.loliSnatcher.mod69 | Downloading 14 of 30 | Starting… | null | bar 0 / 100
+13:08:05 com.noaisu.loliSnatcher.mod69 | Downloading 17 of 30 | Starting… | null | bar 0 / 100
+13:08:10 com.noaisu.loliSnatcher.mod69 | Downloading 20 of 30 | 0%  ·  0.0 MB of 2.1 MB | null | bar 0 / 100
+13:08:15 com.noaisu.loliSnatcher.mod69 | Downloading 20 of 30 | Saving to your folder… | null | bar 0 / 100
+13:08:21 com.noaisu.loliSnatcher.mod69 | Downloading 20 of 30 | Saving to your folder… | null | bar 0 / 100
+13:08:26 com.noaisu.loliSnatcher.mod69 | Downloading 20 of 30 | Saving to your folder… | null | bar 0 / 100
+13:08:31 com.noaisu.loliSnatcher.mod69 | Downloading 20 of 30 | Saving to your folder… | null | bar 0 / 100
+13:08:36 com.noaisu.loliSnatcher.mod69 | Downloading 20 of 30 | Saving to your folder… | null | bar 0 / 100
+13:08:41 com.noaisu.loliSnatcher.mod69 | Downloading 20 of 30 | Saving to your folder… | null | bar 0 / 100
+13:08:46 com.noaisu.loliSnatcher.mod69 | Downloading 20 of 30 | Saving to your folder… | null | bar 0 / 100
+13:08:52 com.noaisu.loliSnatcher.mod69 | Downloading 20 of 30 | Saving to your folder… | null | bar 0 / 100
+13:08:57 com.noaisu.loliSnatcher.mod69 | Downloading 21 of 30 | Starting… | null | bar 0 / 100
+13:09:02 com.noaisu.loliSnatcher.mod69 | Downloading 24 of 30 | Starting… | null | bar 0 / 100
+13:09:07 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | 0%  ·  0.0 MB of 1.5 MB | null | bar 0 / 100
+13:09:12 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:09:17 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:09:22 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:09:28 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:09:33 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:09:38 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:09:43 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:09:48 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:09:54 com.noaisu.loliSnatcher.mod69 | Downloading 27 of 30 | Saving to your folder… | null | bar 0 / 100
+13:09:59 com.noaisu.loliSnatcher.mod69 | Downloading 30 of 30 | Starting… | null | bar 0 / 100
+13:10:04 com.noaisu.loliSnatcher.mod69 | Downloads finished | 30 saved | null | bar 0 / 0
+on Google Drive: 30, copies (1): 0, same name twice: 0, empty: 0
+scenery/
+13:07:39.398 13:07:41.107 13:07:42.601 13:07:44.079 13:07:45.805 13:07:47.320 13:07:48.951 13:07:51.686 13:07:53.062 13:07:54.659 13:07:56.021 13:07:57.702 13:07:59.094 13:08:00.648 13:08:01.913 13:08:03.728 13:08:05.827 13:08:07.061 13:08:08.483 13:08:55.897 13:08:57.433 13:08:59.638 13:09:01.622 13:09:03.038 13:09:04.801 13:09:06.033 13:09:55.026 13:09:56.886 13:09:58.234 13:09:59.507 exit 0

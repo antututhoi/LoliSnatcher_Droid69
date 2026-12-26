@@ -20,7 +20,7 @@ jobs:
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           mkdir -p /tmp/apk
-          gh run download 51517749553 -R "$GITHUB_REPOSITORY" -n 69-lolisnatcher-apk -D /tmp/apk
+          gh run download "$(cat .test69/app_run.txt)" -R "$GITHUB_REPOSITORY" -n 69-lolisnatcher-apk -D /tmp/apk
           curl -s https://api.github.com/repos/antututhoi/RSAF69/releases/tags/rsaf69-latest -H "Authorization: Bearer $GH_TOKEN" | grep browser_download_url | cut -d'"' -f4 | grep x86_64 | xargs -n1 curl -sSL -O --output-dir /tmp/apk
           ls -la /tmp/apk
           curl -sSL https://downloads.rclone.org/rclone-current-linux-amd64.zip -o /tmp/r.zip && unzip -q -j /tmp/r.zip '*/rclone' -d /tmp && sudo mv /tmp/rclone /usr/local/bin/ && rclone version | head -1
@@ -36,7 +36,7 @@ jobs:
           keytool -genkeypair -keystore /tmp/throwaway.jks -storepass throwaway -keypass throwaway -alias t -keyalg RSA -dname CN=test -validity 30
           chmod +x gradlew; for i in 1 2 3; do ./gradlew --no-daemon -q assembleDebug 2>&1 | tail -15; ls app/build/outputs/apk/debug/*.apk && break; sleep 20; done
           cp $(ls app/build/outputs/apk/debug/*.apk | head -1) /tmp/apk/69-Media-Helper-x86_64-test.apk || true
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); rm -f /tmp/apk/69-LoliSnatcher-23.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); ls /tmp/apk/69-LoliSnatcher-*.apk | grep -v x86_64 | xargs rm -f
           for a in /tmp/apk/*LoliSnatcher*.apk /tmp/apk/*Helper*.apk; do $BT/apksigner sign --ks /tmp/throwaway.jks --ks-pass pass:throwaway "$a"; done
           ls -la /tmp/apk
       - name: Google test folder key (kept off the branch and out of logs)
